@@ -44,20 +44,24 @@
       padding: 16px;
       margin-bottom: 20px;
     }
+    .filtros-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
     .seletor-box label {
       display: block;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
       color: #0f172a;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .seletor-box select {
       width: 100%;
-      max-width: 460px;
       padding: 11px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      font-size: 15px;
+      font-size: 14px;
       color: #0f172a;
       background: #ffffff;
     }
@@ -320,7 +324,7 @@
       display: none;
       box-shadow: 4px 4px 12px rgba(15, 23, 42, 0.25);
     }
-    .status-msg { font-size: 13px; color: #475569; margin-top: 8px; }
+    .status-msg { font-size: 13px; color: #475569; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -335,10 +339,20 @@
 
     <div class="panel">
       <div class="seletor-box">
-        <label for="selectDia">Selecione o dia da escala:</label>
-        <select id="selectDia">
-          <option value="">Carregando escalas...</option>
-        </select>
+        <div class="filtros-grid">
+          <div>
+            <label for="filtroPessoa">Filtrar por pessoa:</label>
+            <select id="filtroPessoa">
+              <option value="">Todas as pessoas</option>
+            </select>
+          </div>
+          <div>
+            <label for="selectDia">Selecione o dia da escala:</label>
+            <select id="selectDia">
+              <option value="">Carregando escalas...</option>
+            </select>
+          </div>
+        </div>
         <div id="statusMsg" class="status-msg"></div>
 
         <div id="detalheEscala" class="detalhe-escala">
@@ -387,10 +401,11 @@
     ];
     const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
+    let todasEscalas = [];
     let mapaEscalas = {};
     let mapaEventos = {};
     let diaAtivoIso = "";
-    // Data inicial da visão semanal: primeiro domingo de 2027 (03/01/2027)
+    let pessoaFiltro = "";
     let inicioSemanaAtual = new Date(2027, 0, 3);
 
     function paraIso(d) {
@@ -404,8 +419,84 @@
     function irParaSemanaDaData(iso) {
       const [y, m, d] = iso.split("-").map(Number);
       const dt = new Date(y, m - 1, d);
-      dt.setDate(dt.getDate() - dt.getDay()); // recua até o domingo daquela semana
+      dt.setDate(dt.getDate() - dt.getDay());
       inicioSemanaAtual = dt;
+    }
+
+    function extrairNomesEscala(esc) {
+      const nomes = [];
+      const adicionar = val => {
+        if (!val) return;
+        String(val).split(",").forEach(p => {
+          const limpo = p.trim().toUpperCase();
+          if (limpo) nomes.push(limpo);
+        });
+      };
+      adicionar(esc.ministro);
+      (esc.vocais || []).forEach(adicionar);
+      (esc.guitarras || []).forEach(adicionar);
+      adicionar(esc.baixo);
+      adicionar(esc.teclado);
+      adicionar(esc.bateria);
+      adicionar(esc.mesaSom);
+      adicionar(esc.briefing);
+      return Array.from(new Set(nomes));
+    }
+
+    function pessoaEstaNaEscala(esc, nomeAlvo) {
+      if (!nomeAlvo) return true;
+      return extrairNomesEscala(esc).includes(nomeAlvo);
+    }
+
+    function popularFiltroPessoas() {
+      const setNomes = new Set();
+      todasEscalas.forEach(esc => {
+        extrairNomesEscala(esc).forEach(n => setNomes.add(n));
+      });
+      const nomesOrdenados = Array.from(setNomes).sort((a, b) => a.localeCompare(b));
+      const selPessoa = document.getElementById("filtroPessoa");
+      selPessoa.innerHTML = '<option value="">Todas as pessoas</option>';
+      nomesOrdenados.forEach(nome => {
+        const opt = document.createElement("option");
+        opt.value = nome;
+        opt.textContent = nome;
+        selPessoa.appendChild(opt);
+      });
+    }
+
+    function aplicarFiltroPessoa() {
+      pessoaFiltro = document.getElementById("filtroPessoa").value;
+      mapaEscalas = {};
+
+      const filtradas = todasEscalas.filter(esc => pessoaEstaNaEscala(esc, pessoaFiltro));
+      const selDia = document.getElementById("selectDia");
+      selDia.innerHTML = '<option value="">Selecione uma data...</option>';
+
+      filtradas.forEach(esc => {
+        mapaEscalas[esc.iso] = esc;
+        const opt = document.createElement("option");
+        opt.value = esc.iso;
+        opt.textContent = `${esc.dataBR} — ${esc.funcao || "Culto"}${esc.ministro ? " (" + esc.ministro + ")" : ""}`;
+        selDia.appendChild(opt);
+      });
+
+      if (diaAtivoIso && !mapaEscalas[diaAtivoIso]) {
+        diaAtivoIso = "";
+        document.getElementById("detalheEscala").style.display = "none";
+      } else if (diaAtivoIso) {
+        selDia.value = diaAtivoIso;
+      }
+
+      if (pessoaFiltro) {
+        document.getElementById("statusMsg").textContent =
+          `${filtradas.length} data(s) encontrada(s) para ${pessoaFiltro}.`;
+      } else {
+        document.getElementById("statusMsg").textContent =
+          `${filtradas.length} datas carregadas (1º e 2º Semestre). Use o botão abaixo para alternar entre visão anual e semanal.`;
+      }
+
+      montarCalendario();
+      montarSemana();
     }
 
     function mostrarDetalhe(iso) {
@@ -432,8 +523,8 @@
 
       const campos = [
         ["Ministro", esc.ministro],
-        ["Vocal", esc.vocais.join(", ")],
-        ["Guitarra", esc.guitarras.join(", ")],
+        ["Vocal", (esc.vocais || []).join(", ")],
+        ["Guitarra", (esc.guitarras || []).join(", ")],
         ["Baixo", esc.baixo],
         ["Teclado", esc.teclado],
         ["Bateria", esc.bateria],
@@ -597,7 +688,6 @@
       }
     }
 
-    // Alternância entre Visão Anual/Mensal e Visão Semanal
     document.getElementById("btnMensal").addEventListener("click", function () {
       this.classList.add("ativo");
       document.getElementById("btnSemanal").classList.remove("ativo");
@@ -623,6 +713,8 @@
       montarSemana();
     });
 
+    document.getElementById("filtroPessoa").addEventListener("change", aplicarFiltroPessoa);
+
     document.getElementById("selectDia").addEventListener("change", function () {
       if (this.value) mostrarDetalhe(this.value);
       else document.getElementById("detalheEscala").style.display = "none";
@@ -637,21 +729,9 @@
         }
 
         mapaEventos = dados.eventos || {};
-        const lista = dados.escalas || [];
-        const sel = document.getElementById("selectDia");
-        sel.innerHTML = '<option value="">Selecione uma data...</option>';
-
-        lista.forEach(esc => {
-          mapaEscalas[esc.iso] = esc;
-          const opt = document.createElement("option");
-          opt.value = esc.iso;
-          opt.textContent = `${esc.dataBR} — ${esc.funcao || "Culto"}${esc.ministro ? " (" + esc.ministro + ")" : ""}`;
-          sel.appendChild(opt);
-        });
-
-        montarCalendario();
-        montarSemana();
-        document.getElementById("statusMsg").textContent = `${lista.length} datas carregadas (1º e 2º Semestre). Use o botão abaixo para alternar entre visão anual e semanal.`;
+        todasEscalas = dados.escalas || [];
+        popularFiltroPessoas();
+        aplicarFiltroPessoa();
       })
       .catch(() => {
         document.getElementById("selectDia").innerHTML = '<option value="">Erro de conexão ao carregar escalas.</option>';
