@@ -3,81 +3,141 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ministério de Música</title>
+  <title>Sugestão de Músicas - Ministério de Música</title>
   <style>
-* { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-    body { margin: 0; padding: 20px 12px; background: #f1f5f9; color: #0f172a; }
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; }
     .card {
-      max-width: 500px;
-      margin: 30px auto;
+      max-width: 520px;
+      margin: 0 auto;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       overflow: hidden;
     }
-    .header { background: #0f172a; color: #ffffff; padding: 24px 20px; text-align: center; }
-    .header h1 { margin: 0 0 6px 0; font-size: 20px; }
+    .header { background: #0f172a; color: #ffffff; padding: 20px; }
+    .header h1 { margin: 0 0 6px 0; font-size: 19px; }
     .header p { margin: 0; font-size: 13px; color: #cbd5e1; }
-    .menu { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-    a.opcao {
-      display: block;
+    .topo-voltar {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
       text-decoration: none;
-      padding: 15px 18px;
-      border-radius: 8px;
+    }
+    form { padding: 18px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #1e293b; }
+    input {
+      width: 100%;
+      padding: 12px;
       border: 1px solid #cbd5e1;
-      background: #ffffff;
+      border-radius: 6px;
+      font-size: 15px;
       color: #0f172a;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      background: #ffffff;
     }
-    a.opcao.primaria {
+    button {
+      width: 100%;
+      padding: 14px;
       background: #0f172a;
-      border-color: #0f172a;
       color: #ffffff;
-    }
-    a.opcao:hover {
-      border-color: #12239E;
-    }
-    .opcao-titulo {
-      display: block;
+      border: none;
+      border-radius: 6px;
       font-size: 15px;
       font-weight: bold;
-      margin-bottom: 4px;
+      cursor: pointer;
     }
-    .opcao-desc {
-      display: block;
-      font-size: 12px;
-      line-height: 1.4;
-      color: #475569;
-    }
-    a.opcao.primaria .opcao-desc {
-      color: #cbd5e1;
-    }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .msg { margin-top: 14px; padding: 12px; border-radius: 6px; font-size: 13px; display: none; }
+    .msg.erro { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .msg.ok { display: block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="header">
-      <h1>Ministério de Música</h1>
-      <p>Selecione uma opção para continuar</p>
+      <a href="index.html" class="topo-voltar">&larr; Voltar ao início</a>
+      <h1>Sugestão de Músicas</h1>
+      <p>Envie um link do YouTube para entrar na playlist do ministério.</p>
     </div>
-    <div class="menu">
-      <a class="opcao primaria" href="calendario.html">
-        <span class="opcao-titulo">Calendário e Escala 2027</span>
-        <span class="opcao-desc">Consulte todas as datas (anual ou semanal) e filtre pelo seu nome.</span>
-      </a>
-      <a class="opcao" href="troca.html">
-        <span class="opcao-titulo">Solicitar como membro do louvor</span>
-        <span class="opcao-desc">Troca de escala ou aviso de ausência para aprovação da liderança.</span>
-      </a>
-      <a class="opcao" href="apoio.html">
-        <span class="opcao-titulo">Solicitar como liderança de ministério</span>
-        <span class="opcao-desc">Pedido de apoio musical para cultos e eventos (mín. 10 dias de antecedência).</span>
-      </a>
-      <a class="opcao" href="sugestoes.html">
-        <span class="opcao-titulo">Sugestão de Músicas</span>
-        <span class="opcao-desc">Envie um link do YouTube para entrar na playlist do ministério.</span>
-      </a>
-    </div>
+
+    <form id="formSugestao">
+      <div class="field">
+        <label for="nome">Seu nome (opcional)</label>
+        <input type="text" id="nome" placeholder="Ex.: Gabriel">
+      </div>
+
+      <div class="field">
+        <label for="musica">Nome da música *</label>
+        <input type="text" id="musica" placeholder="Ex.: Bondade de Deus" required>
+      </div>
+
+      <div class="field">
+        <label for="artista">Artista / Banda (opcional)</label>
+        <input type="text" id="artista" placeholder="Ex.: Isaías Saad">
+      </div>
+
+      <div class="field">
+        <label for="link">Link do YouTube *</label>
+        <input type="url" id="link" placeholder="https://www.youtube.com/watch?v=..." required>
+      </div>
+
+      <button type="submit" id="btnEnviar">Enviar Sugestão</button>
+      <div id="mensagem" class="msg"></div>
+    </form>
   </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxnVixz05EWUXL_5eaC-7By5L6DXfbSaiQ8rsSuozXFalHEGauU_o7fqELqQm2_WgzBZQ/exec";
+
+    document.getElementById("formSugestao").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnEnviar");
+      const msg = document.getElementById("mensagem");
+      msg.className = "msg";
+      msg.style.display = "none";
+
+      const dados = {
+        acao: "sugestao",
+        nome: document.getElementById("nome").value.trim(),
+        musica: document.getElementById("musica").value.trim(),
+        artista: document.getElementById("artista").value.trim(),
+        link: document.getElementById("link").value.trim()
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+
+      fetch(API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(dados)
+      })
+        .then(res => res.json())
+        .then(res => {
+          btn.disabled = false;
+          btn.textContent = "Enviar Sugestão";
+          if (res && res.ok) {
+            msg.className = "msg ok";
+            msg.style.display = "block";
+            msg.textContent = res.mensagem;
+            document.getElementById("formSugestao").reset();
+          } else {
+            msg.className = "msg erro";
+            msg.style.display = "block";
+            msg.textContent = (res && res.mensagem) ? res.mensagem : "Erro ao enviar sugestão.";
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = "Enviar Sugestão";
+          msg.className = "msg erro";
+          msg.style.display = "block";
+          msg.textContent = "Erro de conexão: " + err.message;
+        });
+    });
+  </script>
 </body>
 </html>
