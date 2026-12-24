@@ -37,7 +37,8 @@
       color: #0f172a;
       background: #ffffff;
     }
-    button {
+    button, .btn-link {
+      display: block;
       width: 100%;
       padding: 14px;
       background: #0f172a;
@@ -47,16 +48,55 @@
       font-size: 15px;
       font-weight: bold;
       cursor: pointer;
+      text-align: center;
+      text-decoration: none;
     }
     button:disabled { background: #94a3b8; cursor: not-allowed; }
     .msg { margin-top: 14px; padding: 12px; border-radius: 6px; font-size: 13px; display: none; }
     .msg.erro { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-    .msg.ok { display: block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+    /* Card de confirmação */
+    #telaSucesso { display: none; padding: 28px 22px; text-align: center; }
+    .icone-sucesso {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px auto;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 28px;
+      line-height: 56px;
+      font-weight: bold;
+    }
+    #telaSucesso h2 { margin: 0 0 8px 0; font-size: 20px; color: #0f172a; }
+    #telaSucesso p { margin: 0 0 12px 0; font-size: 13px; color: #475569; line-height: 1.5; }
+    .resumo {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      margin: 16px 0;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.7;
+      word-break: break-word;
+    }
+    .resumo strong { color: #0f172a; }
+    .btn-playlist {
+      background: #12239E;
+      margin-bottom: 10px;
+    }
+    .btn-secundario {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="header">
+    <div class="header" id="cabecalho">
       <a href="index.html" class="topo-voltar">&larr; Voltar ao início</a>
       <h1>Sugestão de Músicas</h1>
       <p>Envie um link do YouTube para entrar na playlist do ministério.</p>
@@ -86,10 +126,20 @@
       <button type="submit" id="btnEnviar">Enviar Sugestão</button>
       <div id="mensagem" class="msg"></div>
     </form>
+
+    <div id="telaSucesso">
+      <div class="icone-sucesso">&#10003;</div>
+      <h2>Sugestão enviada!</h2>
+      <p id="textoSucesso">Aguarde cerca de 30 a 40 segundos para a música entrar na playlist.</p>
+      <div class="resumo" id="resumoSugestao"></div>
+      <a id="btnPlaylist" class="btn-link btn-playlist" href="https://www.youtube.com/playlist?list=PL2CsZiFR3UB0VXXoDKL14Cpuvc72FSo4c" target="_blank" rel="noopener noreferrer">Abrir playlist no YouTube</a>
+      <button type="button" class="btn-secundario" id="btnNova">Enviar outra sugestão</button>
+    </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxnVixz05EWUXL_5eaC-7By5L6DXfbSaiQ8rsSuozXFalHEGauU_o7fqELqQm2_WgzBZQ/exec";
+    const PLAYLIST_PADRAO = "https://www.youtube.com/playlist?list=PL2CsZiFR3UB0VXXoDKL14Cpuvc72FSo4c";
 
     document.getElementById("formSugestao").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -120,10 +170,22 @@
           btn.disabled = false;
           btn.textContent = "Enviar Sugestão";
           if (res && res.ok) {
-            msg.className = "msg ok";
-            msg.style.display = "block";
-            msg.textContent = res.mensagem;
-            document.getElementById("formSugestao").reset();
+            document.getElementById("formSugestao").style.setProperty("display", "none", "important");
+            document.getElementById("cabecalho").style.setProperty("display", "none", "important");
+
+            document.getElementById("textoSucesso").textContent =
+              res.mensagem || "Aguarde cerca de 30 a 40 segundos para a música entrar na playlist.";
+
+            document.getElementById("resumoSugestao").innerHTML = `
+              ${dados.nome ? `<div><strong>Sugerido por:</strong> ${dados.nome}</div>` : ""}
+              <div><strong>Música:</strong> ${dados.musica}</div>
+              ${dados.artista ? `<div><strong>Artista / Banda:</strong> ${dados.artista}</div>` : ""}
+              <div><strong>Link enviado:</strong> <a href="${dados.link}" target="_blank" rel="noopener noreferrer" style="color:#12239E;">${dados.link}</a></div>
+            `;
+
+            document.getElementById("btnPlaylist").href = res.playlistUrl || PLAYLIST_PADRAO;
+            document.getElementById("telaSucesso").style.setProperty("display", "block", "important");
+            window.scrollTo({ top: 0, behavior: "smooth" });
           } else {
             msg.className = "msg erro";
             msg.style.display = "block";
@@ -137,6 +199,13 @@
           msg.style.display = "block";
           msg.textContent = "Erro de conexão: " + err.message;
         });
+    });
+
+    document.getElementById("btnNova").addEventListener("click", function () {
+      document.getElementById("formSugestao").reset();
+      document.getElementById("telaSucesso").style.setProperty("display", "none", "important");
+      document.getElementById("cabecalho").style.setProperty("display", "block", "important");
+      document.getElementById("formSugestao").style.setProperty("display", "block", "important");
     });
   </script>
 </body>
