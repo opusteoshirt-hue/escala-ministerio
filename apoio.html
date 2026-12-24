@@ -1,1 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitação de Apoio - Ministério de Música</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; padding: 12px; background-color: #f1f5f9; color: #0f172a; }
+    .card {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .header { background: #0f172a; color: #ffffff; padding: 20px; }
+    .header h1 { margin: 0 0 6px 0; font-size: 19px; }
+    .header p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+    form { padding: 18px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #1e293b; }
+    .hint { font-size: 11px; color: #64748b; margin-bottom: 5px; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 16px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    input:focus { outline: none; border-color: #1d4ed8; }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .msg { margin-top: 14px; padding: 12px; border-radius: 6px; font-size: 13px; display: none; }
+    .msg.erro { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    #telaSucesso { display: none; padding: 28px 22px; text-align: center; }
+    .icone-sucesso {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px auto;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 28px;
+      line-height: 56px;
+      font-weight: bold;
+    }
+    #telaSucesso h2 { margin: 0 0 8px 0; font-size: 20px; color: #0f172a; }
+    #telaSucesso p { margin: 0 0 18px 0; font-size: 13px; color: #475569; line-height: 1.5; }
+    .resumo {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.7;
+    }
+    .resumo strong { color: #0f172a; }
+    .btn-secundario { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header" id="cabecalho">
+      <h1>Solicitação de Apoio ao Ministério de Música</h1>
+      <p>Pedidos devem ser enviados com no mínimo <strong>10 dias de antecedência</strong>. Para datas anteriores, procure diretamente a liderança.</p>
+    </div>
 
+    <form id="formSolicitacao">
+      <div class="field">
+        <label for="nome">Seu Nome *</label>
+        <input type="text" id="nome" required>
+      </div>
+
+      <div class="field">
+        <label for="telefone">Seu Telefone (WhatsApp) *</label>
+        <div class="hint">Ex.: (61) 99999-9999</div>
+        <input type="tel" id="telefone" placeholder="(61) 99999-9999" required>
+      </div>
+
+      <div class="field">
+        <label for="tipo">Nome do Evento / Tipo de Culto *</label>
+        <div class="hint">Ex.: Culto de Jovens, Encontro de Casais, Vigília</div>
+        <input type="text" id="tipo" required>
+      </div>
+
+      <div class="field">
+        <label for="data">Data do Evento *</label>
+        <div class="hint" id="hintData"></div>
+        <input type="date" id="data" required>
+      </div>
+
+      <div class="field">
+        <label for="horario">Horário do Evento *</label>
+        <input type="time" id="horario" required>
+      </div>
+
+      <div class="field">
+        <label for="tema">Tema *</label>
+        <div class="hint">Tema do culto, da palavra ou texto base.</div>
+        <input type="text" id="tema" required>
+      </div>
+
+      <div class="field">
+        <label for="qtdMusicas">Quantidade de Músicas *</label>
+        <input type="number" id="qtdMusicas" min="1" step="1" required>
+      </div>
+
+      <button type="submit" id="btnEnviar">Enviar Solicitação</button>
+      <div id="mensagem" class="msg"></div>
+    </form>
+
+    <div id="telaSucesso">
+      <div class="icone-sucesso">&#10003;</div>
+      <h2>Sua solicitação foi enviada com sucesso</h2>
+      <p>Os dados foram registrados e encaminhados para a organização do Ministério de Música.</p>
+      <div class="resumo" id="resumoEnvio"></div>
+      <button type="button" class="btn-secundario" id="btnNova">Enviar outra solicitação</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "COLE_AQUI_A_URL_EXEC_DO_PROJETO_2";
+    const DIAS_MINIMOS = 10;
+
+    function configurarDataMinima() {
+      const hoje = new Date();
+      const minDate = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + DIAS_MINIMOS);
+
+      const yyyy = minDate.getFullYear();
+      const mm = String(minDate.getMonth() + 1).padStart(2, "0");
+      const dd = String(minDate.getDate()).padStart(2, "0");
+      const isoMin = `${yyyy}-${mm}-${dd}`;
+      const brMin = `${dd}/${mm}/${yyyy}`;
+
+      const inputData = document.getElementById("data");
+      inputData.min = isoMin;
+      document.getElementById("hintData").textContent =
+        `Datas disponíveis a partir de ${brMin} (mínimo de ${DIAS_MINIMOS} dias de antecedência).`;
+    }
+
+    configurarDataMinima();
+
+    document.getElementById("formSolicitacao").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnEnviar");
+      const msg = document.getElementById("mensagem");
+      msg.className = "msg";
+      msg.style.display = "none";
+
+      const dados = {
+        nome: document.getElementById("nome").value.trim(),
+        telefone: document.getElementById("telefone").value.trim(),
+        tipo: document.getElementById("tipo").value.trim(),
+        dataStr: document.getElementById("data").value,
+        horario: document.getElementById("horario").value,
+        tema: document.getElementById("tema").value.trim(),
+        qtdMusicas: document.getElementById("qtdMusicas").value.trim()
+      };
+
+      if (dados.dataStr < document.getElementById("data").min) {
+        msg.className = "msg erro";
+        msg.style.display = "block";
+        msg.textContent = `O prazo mínimo é de ${DIAS_MINIMOS} dias de antecedência. Verifique diretamente com a liderança da igreja.`;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(dados)
+      })
+        .then(res => res.json())
+        .then(res => {
+          btn.disabled = false;
+          btn.textContent = "Enviar Solicitação";
+
+          if (res && res.ok) {
+            document.getElementById("formSolicitacao").style.setProperty("display", "none", "important");
+            document.getElementById("cabecalho").style.setProperty("display", "none", "important");
+
+            const r = res.resumo || {};
+            document.getElementById("resumoEnvio").innerHTML = `
+              <div><strong>Evento:</strong> ${r.evento || dados.tipo}</div>
+              <div><strong>Data e horário:</strong> ${r.data || dados.dataStr} às ${r.horario || dados.horario}</div>
+              <div><strong>Tema:</strong> ${r.tema || dados.tema}</div>
+              <div><strong>Músicas:</strong> ${r.qtdMusicas || dados.qtdMusicas}</div>
+              <div><strong>Solicitante:</strong> ${r.solicitante || dados.nome} (${r.telefone || dados.telefone})</div>
+            `;
+
+            document.getElementById("telaSucesso").style.setProperty("display", "block", "important");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            msg.className = "msg erro";
+            msg.style.display = "block";
+            msg.textContent = (res && res.mensagem) ? res.mensagem : "Não foi possível salvar a solicitação.";
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = "Enviar Solicitação";
+          msg.className = "msg erro";
+          msg.style.display = "block";
+          msg.textContent = "Erro de conexão: " + err.message;
+        });
+    });
+
+    document.getElementById("btnNova").addEventListener("click", function () {
+      document.getElementById("formSolicitacao").reset();
+      configurarDataMinima();
+      document.getElementById("telaSucesso").style.setProperty("display", "none", "important");
+      document.getElementById("cabecalho").style.setProperty("display", "block", "important");
+      document.getElementById("formSolicitacao").style.setProperty("display", "block", "important");
+    });
+  </script>
+</body>
+</html>
