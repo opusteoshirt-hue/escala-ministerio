@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendário e Escala 2027 - Ministério de Música</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; padding: 14px; background: #f1f5f9; color: #0f172a; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 20px 22px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header h1 { margin: 0; font-size: 20px; }
+    .header p { margin: 4px 0 0 0; font-size: 13px; color: #cbd5e1; }
+    .btn-voltar {
+      text-decoration: none;
+      color: #ffffff;
+      border: 1px solid #475569;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      padding: 20px;
+      border-radius: 0 0 10px 10px;
+    }
+    .seletor-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .seletor-box label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .seletor-box select {
+      width: 100%;
+      max-width: 460px;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .detalhe-escala {
+      margin-top: 16px;
+      display: none;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 16px;
+    }
+    .detalhe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .item-escala {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #12239E;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .item-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #64748b;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .item-valor { font-size: 14px; font-weight: bold; color: #0f172a; }
+    .legenda {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #334155;
+      margin-bottom: 16px;
+    }
+    .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .dot-culto { background: #12239E; }
+    .dot-ceia { background: #675bc8; }
+    .dot-feriado { background: #b45309; }
+    .calendario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .mes-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .mes-titulo {
+      background: #0a1f52;
+      color: #ffffff;
+      text-align: center;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.4px;
+    }
+    table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.cal th {
+      font-size: 11px;
+      color: #475569;
+      background: #f8fafc;
+      padding: 5px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    table.cal td {
+      text-align: center;
+      padding: 6px 0;
+      font-size: 12px;
+      position: relative;
+      height: 34px;
+      border-radius: 4px;
+    }
+    td.dia-culto {
+      background: #dbeafe;
+      color: #12239E;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    td.dia-ceia {
+      background: #ede9fe;
+      color: #4c1d95;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    td.dia-feriado {
+      outline: 2px solid #b45309;
+      outline-offset: -2px;
+      color: #92400e;
+      font-weight: bold;
+    }
+    td.dia-selecionado {
+      background: #0f172a !important;
+      color: #ffffff !important;
+    }
+    .tooltip {
+      position: fixed;
+      z-index: 9999;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      max-width: 260px;
+      pointer-events: none;
+      display: none;
+      box-shadow: 4px 4px 12px rgba(15, 23, 42, 0.25);
+    }
+    .status-msg { font-size: 13px; color: #475569; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Calendário e Escala 2027</h1>
+        <p>Ministério de Louvor — 1º e 2º Semestre</p>
+      </div>
+      <a class="btn-voltar" href="index.html">Voltar ao início</a>
+    </div>
+
+    <div class="panel">
+      <div class="seletor-box">
+        <label for="selectDia">Selecione o dia da escala:</label>
+        <select id="selectDia">
+          <option value="">Carregando escalas...</option>
+        </select>
+        <div id="statusMsg" class="status-msg"></div>
+
+        <div id="detalheEscala" class="detalhe-escala">
+          <div id="tituloDetalhe" style="font-size: 16px; font-weight: bold; color: #0f172a;"></div>
+          <div id="subDetalhe" style="font-size: 12px; color: #475569; margin-top: 2px;"></div>
+          <div class="detalhe-grid" id="gridDetalhe"></div>
+        </div>
+      </div>
+
+      <div class="legenda">
+        <span><i class="dot dot-culto"></i> Culto de Domingo</span>
+        <span><i class="dot dot-ceia"></i> Culto de Ceia</span>
+        <span><i class="dot dot-feriado"></i> Feriado / Data Especial</span>
+      </div>
+
+      <div class="calendario-grid" id="calendarioGrid"></div>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzHaetgXe3k5yOwztnEUE1fJz74xfIynIa3C15TddgKEnvA5dS9h3yzz2HyW3lx_B6l/exec?acao=calendario";
+
+    const MESES = [
+      "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO",
+      "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"
+    ];
+
+    let mapaEscalas = {};
+    let mapaEventos = {};
+    let diaAtivoIso = "";
+
+    function mostrarDetalhe(iso) {
+      diaAtivoIso = iso;
+      document.querySelectorAll("td.dia-selecionado").forEach(el => el.classList.remove("dia-selecionado"));
+      const celula = document.querySelector(`td[data-iso="${iso}"]`);
+      if (celula) celula.classList.add("dia-selecionado");
+
+      const sel = document.getElementById("selectDia");
+      if (sel.value !== iso) sel.value = iso;
+
+      const box = document.getElementById("detalheEscala");
+      const esc = mapaEscalas[iso];
+      if (!esc) {
+        box.style.display = "none";
+        return;
+      }
+
+      document.getElementById("tituloDetalhe").textContent = `${esc.dataBR} — ${esc.funcao || "Culto"}`;
+      const partesSub = [esc.equipe, esc.horario ? `Horário: ${esc.horario}` : "", esc.tema ? `Tema: ${esc.tema}` : ""].filter(Boolean);
+      document.getElementById("subDetalhe").textContent = partesSub.join(" • ");
+
+      const campos = [
+        ["Ministro", esc.ministro],
+        ["Vocal", esc.vocais.join(", ")],
+        ["Guitarra", esc.guitarras.join(", ")],
+        ["Baixo", esc.baixo],
+        ["Teclado", esc.teclado],
+        ["Bateria", esc.bateria],
+        ["Mesa de Som", esc.mesaSom],
+        ["Briefing", esc.briefing],
+        ["Qtd. Músicas", esc.qtdMusicas]
+      ];
+
+      const grid = document.getElementById("gridDetalhe");
+      grid.innerHTML = campos.map(([lbl, val]) => `
+        <div class="item-escala">
+          <div class="item-label">${lbl}</div>
+          <div class="item-valor">${val || "A definir"}</div>
+        </div>
+      `).join("");
+
+      box.style.display = "block";
+    }
+
+    function montarCalendario() {
+      const container = document.getElementById("calendarioGrid");
+      container.innerHTML = "";
+      const tooltip = document.getElementById("tooltip");
+
+      for (let m = 0; m < 12; m++) {
+        const card = document.createElement("div");
+        card.className = "mes-card";
+
+        let html = `<div class="mes-titulo">${MESES[m]} 2027</div>`;
+        html += `<table class="cal"><thead><tr><th>D</th><th>S</th><th>T</th><th>Q</th><th>Q</th><th>S</th><th>S</th></tr></thead><tbody>`;
+
+        const primeiroDia = new Date(2027, m, 1).getDay();
+        const totalDias = new Date(2027, m + 1, 0).getDate();
+        let dia = 1;
+
+        for (let sem = 0; sem < 6; sem++) {
+          if (dia > totalDias) break;
+          html += "<tr>";
+          for (let dSem = 0; dSem < 7; dSem++) {
+            if ((sem === 0 && dSem < primeiroDia) || dia > totalDias) {
+              html += "<td></td>";
+            } else {
+              const iso = `2027-${String(m + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+              const esc = mapaEscalas[iso];
+              const evt = mapaEventos[iso];
+              const classes = [];
+              if (esc) {
+                const isCeia = (esc.funcao || "").toUpperCase().includes("CEIA");
+                classes.push(isCeia ? "dia-ceia" : "dia-culto");
+              }
+              if (evt) classes.push("dia-feriado");
+
+              html += `<td data-iso="${iso}" class="${classes.join(" ")}">${dia}</td>`;
+              dia++;
+            }
+          }
+          html += "</tr>";
+        }
+
+        html += "</tbody></table>";
+        card.innerHTML = html;
+        container.appendChild(card);
+      }
+
+      container.querySelectorAll("td[data-iso]").forEach(td => {
+        const iso = td.getAttribute("data-iso");
+        const esc = mapaEscalas[iso];
+        const evt = mapaEventos[iso];
+        if (!esc && !evt) return;
+
+        const linhas = [];
+        if (evt) linhas.push(`<strong>${evt}</strong>`);
+        if (esc) {
+          linhas.push(`<strong>${esc.dataBR} — ${esc.funcao || "Culto"}</strong>`);
+          if (esc.horario) linhas.push(`Horário: ${esc.horario}`);
+          if (esc.tema) linhas.push(`Tema: ${esc.tema}`);
+          if (esc.ministro) linhas.push(`Ministro: ${esc.ministro}`);
+        }
+        const textoTooltip = linhas.join("<br>");
+
+        td.addEventListener("mouseenter", e => {
+          tooltip.innerHTML = textoTooltip;
+          tooltip.style.display = "block";
+          tooltip.style.left = Math.min(e.clientX + 12, window.innerWidth - 270) + "px";
+          tooltip.style.top = (e.clientY + 12) + "px";
+        });
+        td.addEventListener("mousemove", e => {
+          tooltip.style.left = Math.min(e.clientX + 12, window.innerWidth - 270) + "px";
+          tooltip.style.top = (e.clientY + 12) + "px";
+        });
+        td.addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+        td.addEventListener("click", () => {
+          if (esc) {
+            mostrarDetalhe(iso);
+            document.getElementById("selectDia").scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    }
+
+    document.getElementById("selectDia").addEventListener("change", function () {
+      if (this.value) mostrarDetalhe(this.value);
+      else document.getElementById("detalheEscala").style.display = "none";
+    });
+
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(dados => {
+        if (!dados || !dados.ok) {
+          document.getElementById("selectDia").innerHTML = '<option value="">Erro ao carregar escalas</option>';
+          return;
+        }
+
+        mapaEventos = dados.eventos || {};
+        const lista = dados.escalas || [];
+        const sel = document.getElementById("selectDia");
+        sel.innerHTML = '<option value="">Selecione uma data...</option>';
+
+        lista.forEach(esc => {
+          mapaEscalas[esc.iso] = esc;
+          const opt = document.createElement("option");
+          opt.value = esc.iso;
+          opt.textContent = `${esc.dataBR} — ${esc.funcao || "Culto"}${esc.ministro ? " (" + esc.ministro + ")" : ""}`;
+          sel.appendChild(opt);
+        });
+
+        montarCalendario();
+        document.getElementById("statusMsg").textContent = `${lista.length} datas carregadas (1º e 2º Semestre). Clique em qualquer dia colorido no calendário ou escolha na lista acima.`;
+      })
+      .catch(() => {
+        document.getElementById("selectDia").innerHTML = '<option value="">Erro de conexão ao carregar escalas.</option>';
+      });
+  </script>
+</body>
+</html>
