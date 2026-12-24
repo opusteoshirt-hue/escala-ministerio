@@ -88,19 +88,50 @@
       margin-bottom: 3px;
     }
     .item-valor { font-size: 14px; font-weight: bold; color: #0f172a; }
+
+    /* Barra de controles: Toggle Mensal / Semanal + Legenda */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      color: #334155;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .view-toggle button.ativo {
+      background: #12239E;
+      color: #ffffff;
+    }
     .legenda {
       display: flex;
       gap: 16px;
       flex-wrap: wrap;
       font-size: 12px;
       color: #334155;
-      margin-bottom: 16px;
     }
     .legenda span { display: inline-flex; align-items: center; gap: 6px; }
     .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
     .dot-culto { background: #12239E; }
     .dot-ceia { background: #675bc8; }
     .dot-feriado { background: #b45309; }
+
+    /* Visão Mensal (Anual) */
     .calendario-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -159,6 +190,122 @@
       background: #0f172a !important;
       color: #ffffff !important;
     }
+
+    /* Visão Semanal */
+    #visaoSemanal { display: none; }
+    .semana-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: #0a1f52;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+    .semana-nav button {
+      background: #1e3a8a;
+      color: #ffffff;
+      border: 1px solid #3b82f6;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .semana-nav button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .semana-titulo {
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .semana-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 820px) {
+      .semana-grid { grid-template-columns: 1fr; }
+    }
+    .dia-sem-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .dia-sem-card.tem-escala { background: #ffffff; border-color: #93c5fd; }
+    .dia-sem-card.selecionado { border: 2px solid #0f172a; }
+    .dia-sem-topo {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 7px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .dia-sem-card.tem-escala .dia-sem-topo {
+      background: #dbeafe;
+      color: #12239E;
+    }
+    .dia-sem-card.eh-ceia .dia-sem-topo {
+      background: #ede9fe;
+      color: #4c1d95;
+    }
+    .dia-sem-corpo {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      font-size: 12px;
+    }
+    .badge-feriado {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .card-culto-sem {
+      background: #eff6ff;
+      border-left: 3px solid #12239E;
+      border-radius: 4px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+    .card-culto-sem.ceia {
+      background: #f5f3ff;
+      border-left-color: #675bc8;
+    }
+    .card-culto-sem strong {
+      display: block;
+      color: #0f172a;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+    .card-culto-sem span {
+      display: block;
+      color: #475569;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .dia-vazio {
+      color: #94a3b8;
+      font-size: 11px;
+      text-align: center;
+      margin: auto 0;
+    }
+
     .tooltip {
       position: fixed;
       z-index: 9999;
@@ -201,13 +348,31 @@
         </div>
       </div>
 
-      <div class="legenda">
-        <span><i class="dot dot-culto"></i> Culto de Domingo</span>
-        <span><i class="dot dot-ceia"></i> Culto de Ceia</span>
-        <span><i class="dot dot-feriado"></i> Feriado / Data Especial</span>
+      <div class="toolbar">
+        <div class="view-toggle">
+          <button type="button" id="btnMensal" class="ativo">Visão Anual / Mensal</button>
+          <button type="button" id="btnSemanal">Visão Semanal</button>
+        </div>
+
+        <div class="legenda">
+          <span><i class="dot dot-culto"></i> Culto de Domingo</span>
+          <span><i class="dot dot-ceia"></i> Culto de Ceia</span>
+          <span><i class="dot dot-feriado"></i> Feriado / Data Especial</span>
+        </div>
       </div>
 
-      <div class="calendario-grid" id="calendarioGrid"></div>
+      <div id="visaoMensal">
+        <div class="calendario-grid" id="calendarioGrid"></div>
+      </div>
+
+      <div id="visaoSemanal">
+        <div class="semana-nav">
+          <button type="button" id="btnSemAnterior">&larr; Semana anterior</button>
+          <div class="semana-titulo" id="semanaTitulo"></div>
+          <button type="button" id="btnSemProxima">Próxima semana &rarr;</button>
+        </div>
+        <div class="semana-grid" id="semanaGrid"></div>
+      </div>
     </div>
   </div>
 
@@ -220,13 +385,33 @@
       "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO",
       "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"
     ];
+    const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
     let mapaEscalas = {};
     let mapaEventos = {};
     let diaAtivoIso = "";
+    // Data inicial da visão semanal: primeiro domingo de 2027 (03/01/2027)
+    let inicioSemanaAtual = new Date(2027, 0, 3);
+
+    function paraIso(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function paraBR(d) {
+      return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+    }
+
+    function irParaSemanaDaData(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() - dt.getDay()); // recua até o domingo daquela semana
+      inicioSemanaAtual = dt;
+    }
 
     function mostrarDetalhe(iso) {
       diaAtivoIso = iso;
+      irParaSemanaDaData(iso);
+
       document.querySelectorAll("td.dia-selecionado").forEach(el => el.classList.remove("dia-selecionado"));
       const celula = document.querySelector(`td[data-iso="${iso}"]`);
       if (celula) celula.classList.add("dia-selecionado");
@@ -257,8 +442,7 @@
         ["Qtd. Músicas", esc.qtdMusicas]
       ];
 
-      const grid = document.getElementById("gridDetalhe");
-      grid.innerHTML = campos.map(([lbl, val]) => `
+      document.getElementById("gridDetalhe").innerHTML = campos.map(([lbl, val]) => `
         <div class="item-escala">
           <div class="item-label">${lbl}</div>
           <div class="item-valor">${val || "A definir"}</div>
@@ -266,6 +450,9 @@
       `).join("");
 
       box.style.display = "block";
+      if (document.getElementById("visaoSemanal").style.display === "block") {
+        montarSemana();
+      }
     }
 
     function montarCalendario() {
@@ -300,6 +487,7 @@
                 classes.push(isCeia ? "dia-ceia" : "dia-culto");
               }
               if (evt) classes.push("dia-feriado");
+              if (iso === diaAtivoIso) classes.push("dia-selecionado");
 
               html += `<td data-iso="${iso}" class="${classes.join(" ")}">${dia}</td>`;
               dia++;
@@ -351,12 +539,96 @@
       });
     }
 
+    function montarSemana() {
+      const grid = document.getElementById("semanaGrid");
+      grid.innerHTML = "";
+
+      const fim = new Date(inicioSemanaAtual);
+      fim.setDate(fim.getDate() + 6);
+      document.getElementById("semanaTitulo").textContent =
+        `Semana de ${paraBR(inicioSemanaAtual)} a ${paraBR(fim)}`;
+
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(inicioSemanaAtual);
+        dt.setDate(dt.getDate() + i);
+        const iso = paraIso(dt);
+        const esc = mapaEscalas[iso];
+        const evt = mapaEventos[iso];
+        const isCeia = esc && (esc.funcao || "").toUpperCase().includes("CEIA");
+
+        const card = document.createElement("div");
+        card.className = "dia-sem-card"
+          + (esc ? " tem-escala" : "")
+          + (isCeia ? " eh-ceia" : "")
+          + (iso === diaAtivoIso ? " selecionado" : "");
+
+        let corpo = "";
+        if (evt) {
+          corpo += `<div class="badge-feriado">${evt}</div>`;
+        }
+        if (esc) {
+          corpo += `
+            <div class="card-culto-sem ${isCeia ? "ceia" : ""}" data-iso="${iso}">
+              <strong>${esc.funcao || "Culto"}</strong>
+              ${esc.horario ? `<span>Horário: ${esc.horario}</span>` : ""}
+              ${esc.ministro ? `<span>Ministro: ${esc.ministro}</span>` : ""}
+              ${esc.tema ? `<span>Tema: ${esc.tema}</span>` : ""}
+            </div>
+          `;
+        }
+        if (!evt && !esc) {
+          corpo = `<div class="dia-vazio">Sem escala</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="dia-sem-topo">${DIAS_SEM[i]} • ${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}</div>
+          <div class="dia-sem-corpo">${corpo}</div>
+        `;
+
+        const cardCulto = card.querySelector(".card-culto-sem");
+        if (cardCulto) {
+          cardCulto.addEventListener("click", () => {
+            mostrarDetalhe(iso);
+            document.getElementById("selectDia").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+
+        grid.appendChild(card);
+      }
+    }
+
+    // Alternância entre Visão Anual/Mensal e Visão Semanal
+    document.getElementById("btnMensal").addEventListener("click", function () {
+      this.classList.add("ativo");
+      document.getElementById("btnSemanal").classList.remove("ativo");
+      document.getElementById("visaoMensal").style.display = "block";
+      document.getElementById("visaoSemanal").style.display = "none";
+    });
+
+    document.getElementById("btnSemanal").addEventListener("click", function () {
+      this.classList.add("ativo");
+      document.getElementById("btnMensal").classList.remove("ativo");
+      document.getElementById("visaoMensal").style.display = "none";
+      document.getElementById("visaoSemanal").style.display = "block";
+      montarSemana();
+    });
+
+    document.getElementById("btnSemAnterior").addEventListener("click", () => {
+      inicioSemanaAtual.setDate(inicioSemanaAtual.getDate() - 7);
+      montarSemana();
+    });
+
+    document.getElementById("btnSemProxima").addEventListener("click", () => {
+      inicioSemanaAtual.setDate(inicioSemanaAtual.getDate() + 7);
+      montarSemana();
+    });
+
     document.getElementById("selectDia").addEventListener("change", function () {
       if (this.value) mostrarDetalhe(this.value);
       else document.getElementById("detalheEscala").style.display = "none";
     });
 
-    fetch(API_URL)
+    fetch(API_URL, { redirect: "follow" })
       .then(res => res.json())
       .then(dados => {
         if (!dados || !dados.ok) {
@@ -378,7 +650,8 @@
         });
 
         montarCalendario();
-        document.getElementById("statusMsg").textContent = `${lista.length} datas carregadas (1º e 2º Semestre). Clique em qualquer dia colorido no calendário ou escolha na lista acima.`;
+        montarSemana();
+        document.getElementById("statusMsg").textContent = `${lista.length} datas carregadas (1º e 2º Semestre). Use o botão abaixo para alternar entre visão anual e semanal.`;
       })
       .catch(() => {
         document.getElementById("selectDia").innerHTML = '<option value="">Erro de conexão ao carregar escalas.</option>';
