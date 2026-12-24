@@ -1,1 +1,331 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Troca ou Ausência de Escala</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; }
+    .card {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .header { background: #0f172a; color: #ffffff; padding: 20px; }
+    .header h1 { margin: 0 0 6px 0; font-size: 19px; }
+    .header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+    form { padding: 18px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #1e293b; }
+    .hint { font-size: 11px; color: #64748b; margin-bottom: 4px; }
+    select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 16px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .msg { margin-top: 14px; padding: 12px; border-radius: 6px; font-size: 13px; display: none; }
+    .msg.erro { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    #telaSucesso { display: none; padding: 28px 22px; text-align: center; }
+    .icone-sucesso {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px auto;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 28px;
+      line-height: 56px;
+      font-weight: bold;
+    }
+    #telaSucesso h2 { margin: 0 0 8px 0; font-size: 20px; color: #0f172a; }
+    #telaSucesso p { margin: 0 0 12px 0; font-size: 13px; color: #475569; line-height: 1.5; }
+    .resumo {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      margin: 16px 0 4px 0;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.7;
+    }
+    .resumo strong { color: #0f172a; }
+    .btn-secundario { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header" id="cabecalho">
+      <h1>Troca ou Ausência de Escala</h1>
+      <p>Sua solicitação será enviada por e-mail para aprovação da liderança.</p>
+    </div>
+
+    <form id="formTroca">
+      <div class="field">
+        <label for="solicitante">Quem é você? *</label>
+        <select id="solicitante" required>
+          <option value="">Carregando nomes...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="escala" id="labelEscala">Sua data escalada *</label>
+        <div class="hint">Mostra apenas cultos futuros em que você está escalado.</div>
+        <select id="escala" required>
+          <option value="">Selecione seu nome primeiro...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="tipo">Tipo de solicitação *</label>
+        <select id="tipo" required>
+          <option value="AUSENCIA">Ausência</option>
+          <option value="TROCA">Troca com integrante da mesma escala</option>
+        </select>
+      </div>
+
+      <div id="grupoTroca" style="display: none;">
+        <div class="field">
+          <label for="substituto">Com quem será a troca? *</label>
+          <div class="hint">Apenas integrantes da mesma função/escala que você.</div>
+          <select id="substituto">
+            <option value="">Selecione...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="escalaOutro">Qual data dessa pessoa você assume? (opcional)</label>
+          <div class="hint">Mostra apenas cultos futuros em que a pessoa selecionada está escalada.</div>
+          <select id="escalaOutro">
+            <option value="">Nenhuma (apenas substituição simples)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="motivo">Motivo / Observação (opcional)</label>
+        <textarea id="motivo" placeholder="Ex.: Viagem, trabalho, saúde..."></textarea>
+      </div>
+
+      <button type="submit" id="btnEnviar">Enviar para Aprovação</button>
+      <div id="mensagem" class="msg"></div>
+    </form>
+
+    <div id="telaSucesso">
+      <div class="icone-sucesso">&#10003;</div>
+      <h2>Solicitação enviada com sucesso</h2>
+      <p>Seu pedido foi encaminhado para aprovação por e-mail da liderança.</p>
+      <div class="resumo" id="resumoTroca"></div>
+      <button type="button" class="btn-secundario" id="btnNova">Fazer outra solicitação</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzHaetgXe3k5yOwztnEUE1fJz74xfIynIa3C15TddgKEnvA5dS9h3yzz2HyW3lx_B6l/exec";
+
+    let contatos = [];
+    let escalasPorPessoa = {};
+
+    function popularDatasPessoa(nome, selectId, placeholder, opcional) {
+      const sel = document.getElementById(selectId);
+      const lista = escalasPorPessoa[nome] || [];
+      sel.innerHTML = `<option value="">${placeholder}</option>`;
+
+      if (lista.length === 0 && !opcional) {
+        sel.innerHTML = '<option value="">Nenhuma escala futura encontrada para você</option>';
+        return;
+      }
+
+      lista.forEach(esc => {
+        const opt = document.createElement("option");
+        opt.value = JSON.stringify({ dataStr: esc.dataStr, evento: esc.evento });
+        opt.textContent = esc.label;
+        sel.appendChild(opt);
+      });
+    }
+
+    function popularSubstitutosMesmaFuncao() {
+      const eu = document.getElementById("solicitante").value;
+      const selSub = document.getElementById("substituto");
+      selSub.innerHTML = '<option value="">Selecione...</option>';
+      if (!eu) return;
+
+      const meuContato = contatos.find(c => c.nome === eu);
+      const minhasFuncoes = meuContato ? meuContato.funcoes : [];
+
+      const compativeis = contatos.filter(c => {
+        if (c.nome === eu) return false;
+        if (minhasFuncoes.length === 0) return true;
+        return c.funcoes.some(f => minhasFuncoes.includes(f));
+      });
+
+      if (compativeis.length === 0) {
+        selSub.innerHTML = '<option value="">Nenhum integrante com a mesma função</option>';
+        return;
+      }
+
+      compativeis.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.nome;
+        opt.textContent = `${c.nome} (${c.funcoes.join(" / ")})`;
+        selSub.appendChild(opt);
+      });
+    }
+
+    function atualizarVisibilidadeTipo() {
+      const tipo = document.getElementById("tipo").value;
+      const grupoTroca = document.getElementById("grupoTroca");
+      const selSub = document.getElementById("substituto");
+      const labelEscala = document.getElementById("labelEscala");
+
+      if (tipo === "TROCA") {
+        grupoTroca.style.display = "block";
+        selSub.required = true;
+        labelEscala.textContent = "Sua data escalada para troca *";
+        popularSubstitutosMesmaFuncao();
+        popularDatasPessoa(selSub.value, "escalaOutro", "Nenhuma (apenas substituição simples)", true);
+      } else {
+        grupoTroca.style.display = "none";
+        selSub.required = false;
+        selSub.value = "";
+        labelEscala.textContent = "Sua data escalada (ausência) *";
+      }
+    }
+
+    document.getElementById("solicitante").addEventListener("change", function () {
+      const eu = this.value;
+      popularDatasPessoa(eu, "escala", eu ? "Selecione a data..." : "Selecione seu nome primeiro...", false);
+      popularSubstitutosMesmaFuncao();
+      document.getElementById("escalaOutro").innerHTML = '<option value="">Nenhuma (apenas substituição simples)</option>';
+    });
+
+    document.getElementById("substituto").addEventListener("change", function () {
+      popularDatasPessoa(this.value, "escalaOutro", "Nenhuma (apenas substituição simples)", true);
+    });
+
+    document.getElementById("tipo").addEventListener("change", atualizarVisibilidadeTipo);
+
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(dados => {
+        contatos = dados.contatos || [];
+        escalasPorPessoa = dados.escalasPorPessoa || {};
+
+        const selSol = document.getElementById("solicitante");
+        selSol.innerHTML = '<option value="">Selecione seu nome...</option>';
+        contatos.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c.nome;
+          opt.textContent = c.nome;
+          selSol.appendChild(opt);
+        });
+      })
+      .catch(() => {
+        document.getElementById("solicitante").innerHTML = '<option value="">Erro ao carregar nomes. Recarregue a página.</option>';
+      });
+
+    document.getElementById("formTroca").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnEnviar");
+      const msg = document.getElementById("mensagem");
+      msg.className = "msg";
+      msg.style.display = "none";
+
+      const escObj = JSON.parse(document.getElementById("escala").value || "{}");
+      const escOutroVal = document.getElementById("escalaOutro").value;
+      const escOutroObj = escOutroVal ? JSON.parse(escOutroVal) : {};
+
+      const dados = {
+        solicitante: document.getElementById("solicitante").value,
+        tipo: document.getElementById("tipo").value,
+        substituto: document.getElementById("substituto").value,
+        dataStr: escObj.dataStr || "",
+        evento: escObj.evento || "",
+        dataTrocaOutro: escOutroObj.dataStr || "",
+        eventoTrocaOutro: escOutroObj.evento || "",
+        motivo: document.getElementById("motivo").value.trim()
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(dados)
+      })
+        .then(res => res.json())
+        .then(res => {
+          btn.disabled = false;
+          btn.textContent = "Enviar para Aprovação";
+          if (res && res.ok) {
+            document.getElementById("formTroca").style.setProperty("display", "none", "important");
+            document.getElementById("cabecalho").style.setProperty("display", "none", "important");
+
+            let htmlResumo = `
+              <div><strong>Solicitante:</strong> ${dados.solicitante}</div>
+              <div><strong>Tipo:</strong> ${dados.tipo}</div>
+              <div><strong>Sua data:</strong> ${dados.dataStr} — ${dados.evento}</div>
+            `;
+            if (dados.tipo === "TROCA") {
+              htmlResumo += `<div><strong>Troca com:</strong> ${dados.substituto}</div>`;
+              if (dados.dataTrocaOutro) {
+                htmlResumo += `<div><strong>Data assumida:</strong> ${dados.dataTrocaOutro} — ${dados.eventoTrocaOutro}</div>`;
+              }
+            }
+            if (dados.motivo) {
+              htmlResumo += `<div><strong>Motivo:</strong> ${dados.motivo}</div>`;
+            }
+
+            document.getElementById("resumoTroca").innerHTML = htmlResumo;
+            document.getElementById("telaSucesso").style.setProperty("display", "block", "important");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            msg.className = "msg erro";
+            msg.style.display = "block";
+            msg.textContent = (res && res.mensagem) ? res.mensagem : "Erro ao enviar.";
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = "Enviar para Aprovação";
+          msg.className = "msg erro";
+          msg.style.display = "block";
+          msg.textContent = "Erro de conexão: " + err.message;
+        });
+    });
+
+    document.getElementById("btnNova").addEventListener("click", function () {
+      document.getElementById("formTroca").reset();
+      document.getElementById("escala").innerHTML = '<option value="">Selecione seu nome primeiro...</option>';
+      atualizarVisibilidadeTipo();
+      document.getElementById("telaSucesso").style.setProperty("display", "none", "important");
+      document.getElementById("cabecalho").style.setProperty("display", "block", "important");
+      document.getElementById("formTroca").style.setProperty("display", "block", "important");
+    });
+  </script>
+</body>
+</html>
