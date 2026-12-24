@@ -19,21 +19,35 @@
     .header h1 { margin: 0 0 6px 0; font-size: 20px; }
     .header p { margin: 0; font-size: 13px; color: #cbd5e1; }
     .menu { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
-    a.btn {
+    a.opcao {
       display: block;
       text-decoration: none;
-      text-align: center;
-      padding: 15px;
-      background: #0f172a;
-      color: #ffffff;
+      padding: 16px 18px;
       border-radius: 8px;
-      font-size: 15px;
-      font-weight: bold;
-    }
-    a.btn-secundario {
+      border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #0f172a;
-      border: 1px solid #cbd5e1;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    a.opcao.primaria {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .opcao-titulo {
+      display: block;
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .opcao-desc {
+      display: block;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #475569;
+    }
+    a.opcao.primaria .opcao-desc {
+      color: #cbd5e1;
     }
   </style>
 </head>
@@ -41,11 +55,17 @@
   <div class="card">
     <div class="header">
       <h1>Ministério de Música</h1>
-      <p>Selecione o formulário desejado</p>
+      <p>Selecione o seu perfil para continuar</p>
     </div>
     <div class="menu">
-      <a class="btn" href="troca.html">Troca ou Ausência de Escala</a>
-      <a class="btn btn-secundario" href="apoio.html">Solicitação de Apoio</a>
+      <a class="opcao primaria" href="troca.html">
+        <span class="opcao-titulo">Solicitar como membro do louvor</span>
+        <span class="opcao-desc">Troca de escala ou aviso de ausência para aprovação da liderança.</span>
+      </a>
+      <a class="opcao" href="apoio.html">
+        <span class="opcao-titulo">Solicitar como liderança de ministério</span>
+        <span class="opcao-desc">Pedido de apoio musical para cultos e eventos (mín. 10 dias de antecedência).</span>
+      </a>
     </div>
   </div>
 </body>
