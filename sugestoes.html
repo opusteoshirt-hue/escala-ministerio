@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ministério de Música</title>
+  <style>
+* { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; padding: 20px 12px; background: #f1f5f9; color: #0f172a; }
+    .card {
+      max-width: 500px;
+      margin: 30px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .header { background: #0f172a; color: #ffffff; padding: 24px 20px; text-align: center; }
+    .header h1 { margin: 0 0 6px 0; font-size: 20px; }
+    .header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+    .menu { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    a.opcao {
+      display: block;
+      text-decoration: none;
+      padding: 15px 18px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    a.opcao.primaria {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    a.opcao:hover {
+      border-color: #12239E;
+    }
+    .opcao-titulo {
+      display: block;
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .opcao-desc {
+      display: block;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #475569;
+    }
+    a.opcao.primaria .opcao-desc {
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>Ministério de Música</h1>
+      <p>Selecione uma opção para continuar</p>
+    </div>
+    <div class="menu">
+      <a class="opcao primaria" href="calendario.html">
+        <span class="opcao-titulo">Calendário e Escala 2027</span>
+        <span class="opcao-desc">Consulte todas as datas (anual ou semanal) e filtre pelo seu nome.</span>
+      </a>
+      <a class="opcao" href="troca.html">
+        <span class="opcao-titulo">Solicitar como membro do louvor</span>
+        <span class="opcao-desc">Troca de escala ou aviso de ausência para aprovação da liderança.</span>
+      </a>
+      <a class="opcao" href="apoio.html">
+        <span class="opcao-titulo">Solicitar como liderança de ministério</span>
+        <span class="opcao-desc">Pedido de apoio musical para cultos e eventos (mín. 10 dias de antecedência).</span>
+      </a>
+      <a class="opcao" href="sugestoes.html">
+        <span class="opcao-titulo">Sugestão de Músicas</span>
+        <span class="opcao-desc">Envie um link do YouTube para entrar na playlist do ministério.</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
