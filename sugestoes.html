@@ -4,100 +4,263 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sugestão de Músicas - Ministério de Música</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-    body { margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; }
+    * {
+      box-sizing: border-box;
+      font-family: 'DM Sans', Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 12px;
+      background-color: #EBE8D8;
+      color: #2A231A;
+      min-height: 100vh;
+    }
+
     .card {
       max-width: 520px;
-      margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      margin: 24px auto;
+      background: #F6F4EA;
+      border: 1px solid #D5D0BC;
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 12px 30px rgba(42, 35, 26, 0.12);
     }
-    .header { background: #0f172a; color: #ffffff; padding: 20px; }
-    .header h1 { margin: 0 0 6px 0; font-size: 19px; }
-    .header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+
+    .header {
+      background: #2B241A;
+      color: #EAE4CA;
+      padding: 24px 22px 22px;
+      border-bottom: 4px solid #8EAE94;
+    }
+
+    .header-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
     .topo-voltar {
       display: inline-block;
-      margin-bottom: 10px;
       font-size: 12px;
-      color: #cbd5e1;
+      color: #C9C1A7;
       text-decoration: none;
+      transition: color 0.15s ease;
     }
-    form { padding: 18px; }
-    .field { margin-bottom: 15px; }
-    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #1e293b; }
+
+    .topo-voltar:hover {
+      color: #EAE4CA;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #F6F4EA;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .logo-wrap img {
+      max-width: 120px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #EAE4CA;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: #C9C1A7;
+    }
+
+    form {
+      padding: 22px;
+      background: #F6F4EA;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #2A231A;
+    }
+
     input {
       width: 100%;
       padding: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border: 1px solid #D5D0BC;
+      border-radius: 10px;
       font-size: 15px;
-      color: #0f172a;
-      background: #ffffff;
+      color: #2A231A;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
+    input:focus {
+      outline: none;
+      border-color: #8EAE94;
+      box-shadow: 0 0 0 3px rgba(142, 174, 148, 0.25);
+    }
+
     button, .btn-link {
       display: block;
       width: 100%;
       padding: 14px;
-      background: #0f172a;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
+      background: #8EAE94;
+      color: #1A221B;
+      border: 1px solid #7A9B80;
+      border-radius: 10px;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
       text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
-    button:disabled { background: #94a3b8; cursor: not-allowed; }
-    .msg { margin-top: 14px; padding: 12px; border-radius: 6px; font-size: 13px; display: none; }
-    .msg.erro { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    button:hover:not(:disabled), .btn-link:hover {
+      background: #81A388;
+      border-color: #2B241A;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      background: #C9C1A7;
+      border-color: #BDB499;
+      color: #5C5549;
+      cursor: not-allowed;
+    }
+
+    .msg {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .msg.erro {
+      display: block;
+      background: #FDF2F2;
+      color: #8E2C2C;
+      border: 1px solid #EBC4C4;
+    }
 
     /* Card de confirmação */
-    #telaSucesso { display: none; padding: 28px 22px; text-align: center; }
+    #telaSucesso {
+      display: none;
+      padding: 28px 22px;
+      text-align: center;
+      background: #F6F4EA;
+    }
+
     .icone-sucesso {
       width: 56px;
       height: 56px;
       margin: 0 auto 14px auto;
       border-radius: 50%;
-      background: #dcfce7;
-      color: #166534;
+      background: #DCE8DE;
+      color: #2D5A36;
+      border: 1px solid #8EAE94;
       font-size: 28px;
-      line-height: 56px;
+      line-height: 54px;
       font-weight: bold;
     }
-    #telaSucesso h2 { margin: 0 0 8px 0; font-size: 20px; color: #0f172a; }
-    #telaSucesso p { margin: 0 0 12px 0; font-size: 13px; color: #475569; line-height: 1.5; }
+
+    #telaSucesso h2 {
+      margin: 0 0 8px 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 23px;
+      color: #2A231A;
+    }
+
+    #telaSucesso p {
+      margin: 0 0 12px 0;
+      font-size: 13px;
+      color: #5C5549;
+      line-height: 1.5;
+    }
+
     .resumo {
       text-align: left;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 14px;
+      background: #FFFFFF;
+      border: 1px solid #D5D0BC;
+      border-radius: 12px;
+      padding: 14px 16px;
       margin: 16px 0;
       font-size: 13px;
-      color: #1e293b;
-      line-height: 1.7;
+      color: #5C5549;
+      line-height: 1.75;
       word-break: break-word;
     }
-    .resumo strong { color: #0f172a; }
+
+    .resumo strong {
+      color: #2A231A;
+    }
+
     .btn-playlist {
-      background: #12239E;
+      background: #2B241A;
+      border-color: #2B241A;
+      color: #EAE4CA;
       margin-bottom: 10px;
     }
+
+    .btn-playlist:hover {
+      background: #3F3528;
+      border-color: #D4A143;
+      color: #EAE4CA;
+    }
+
     .btn-secundario {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
+      background: #FFFFFF;
+      color: #2A231A;
+      border: 1px solid #D5D0BC;
+    }
+
+    .btn-secundario:hover:not(:disabled) {
+      background: #EBE8D8;
+      border-color: #D4A143;
+    }
+
+    .rodape {
+      text-align: center;
+      padding: 0 22px 18px;
+      font-size: 11px;
+      color: #7A7365;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="header" id="cabecalho">
-      <a href="index.html" class="topo-voltar">&larr; Voltar ao início</a>
+      <div class="header-topo">
+        <a href="index.html" class="topo-voltar">&larr; Voltar ao início</a>
+        <div class="logo-wrap">
+          <img src="https://raw.githubusercontent.com/opusteoshirt-hue/escala-ministerio/main/logo_ibrf2.png" alt="Igreja Batista Riacho Fundo II">
+        </div>
+      </div>
       <h1>Sugestão de Músicas</h1>
       <p>Envie um link do YouTube para entrar na playlist do ministério.</p>
     </div>
@@ -134,6 +297,10 @@
       <div class="resumo" id="resumoSugestao"></div>
       <a id="btnPlaylist" class="btn-link btn-playlist" href="https://www.youtube.com/playlist?list=PL2CsZiFR3UB0VXXoDKL14Cpuvc72FSo4c" target="_blank" rel="noopener noreferrer">Abrir playlist no YouTube</a>
       <button type="button" class="btn-secundario" id="btnNova">Enviar outra sugestão</button>
+    </div>
+
+    <div class="rodape">
+      Igreja Batista Riacho Fundo II
     </div>
   </div>
 
@@ -180,7 +347,7 @@
               ${dados.nome ? `<div><strong>Sugerido por:</strong> ${dados.nome}</div>` : ""}
               <div><strong>Música:</strong> ${dados.musica}</div>
               ${dados.artista ? `<div><strong>Artista / Banda:</strong> ${dados.artista}</div>` : ""}
-              <div><strong>Link enviado:</strong> <a href="${dados.link}" target="_blank" rel="noopener noreferrer" style="color:#12239E;">${dados.link}</a></div>
+              <div><strong>Link enviado:</strong> <a href="${dados.link}" target="_blank" rel="noopener noreferrer" style="color:#5B7A61;">${dados.link}</a></div>
             `;
 
             document.getElementById("btnPlaylist").href = res.playlistUrl || PLAYLIST_PADRAO;
