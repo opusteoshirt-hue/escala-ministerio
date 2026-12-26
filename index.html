@@ -3,63 +3,153 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ministério de Música</title>
+  <title>Ministério de Música — IBRF2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-    body { margin: 0; padding: 20px 12px; background: #f1f5f9; color: #0f172a; }
+    * {
+      box-sizing: border-box;
+      font-family: 'DM Sans', Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 12px;
+      background-color: #EBE8D8;
+      color: #2A231A;
+      min-height: 100vh;
+    }
+
     .card {
       max-width: 480px;
-      margin: 40px auto;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      margin: 32px auto;
+      background: #F6F4EA;
+      border: 1px solid #D5D0BC;
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 12px 30px rgba(42, 35, 26, 0.12);
     }
-    .header { background: #0f172a; color: #ffffff; padding: 24px 20px; text-align: center; }
-    .header h1 { margin: 0 0 6px 0; font-size: 20px; }
-    .header p { margin: 0; font-size: 13px; color: #cbd5e1; }
-    .menu { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+
+    .header {
+      background: #2B241A;
+      color: #EAE4CA;
+      padding: 28px 22px 24px;
+      text-align: center;
+      position: relative;
+      border-bottom: 4px solid #8EAE94;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #F6F4EA;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .logo-wrap img {
+      max-width: 210px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #EAE4CA;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: #C9C1A7;
+    }
+
+    .menu {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #F6F4EA;
+    }
+
     a.opcao {
       display: block;
       text-decoration: none;
       padding: 16px 18px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      border-radius: 12px;
+      border: 1px solid #D5D0BC;
+      background: #FFFFFF;
+      color: #2A231A;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
     a.opcao.primaria {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #ffffff;
+      background: #8EAE94;
+      border-color: #7A9B80;
+      color: #1F2920;
     }
+
     a.opcao:hover {
-      border-color: #12239E;
+      border-color: #D4A143;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(42, 35, 26, 0.08);
     }
+
+    a.opcao.primaria:hover {
+      background: #81A388;
+      border-color: #2B241A;
+    }
+
     .opcao-titulo {
       display: block;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 700;
       margin-bottom: 4px;
+      color: #2A231A;
     }
+
+    a.opcao.primaria .opcao-titulo {
+      color: #1A221B;
+    }
+
     .opcao-desc {
       display: block;
       font-size: 12px;
-      line-height: 1.4;
-      color: #475569;
+      line-height: 1.45;
+      color: #5C5549;
     }
+
     a.opcao.primaria .opcao-desc {
-      color: #cbd5e1;
+      color: #243025;
+    }
+
+    .rodape {
+      text-align: center;
+      padding: 0 22px 18px;
+      font-size: 11px;
+      color: #7A7365;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="header">
+      <div class="logo-wrap">
+        <img src="https://raw.githubusercontent.com/opusteoshirt-hue/escala-ministerio/main/logo_ibrf2.png" alt="Igreja Batista Riacho Fundo II">
+      </div>
       <h1>Ministério de Música</h1>
       <p>Selecione uma opção para continuar</p>
     </div>
+
     <div class="menu">
       <a class="opcao primaria" href="troca.html">
         <span class="opcao-titulo">Solicitar como membro do louvor</span>
@@ -77,6 +167,10 @@
         <span class="opcao-titulo">Sugestão de Músicas</span>
         <span class="opcao-desc">Envie um link do YouTube para entrar na playlist do ministério.</span>
       </a>
+    </div>
+
+    <div class="rodape">
+      Igreja Batista Riacho Fundo II
     </div>
   </div>
 </body>
