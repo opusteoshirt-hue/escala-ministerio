@@ -4,94 +4,180 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calendário e Escala 2027 - Ministério de Música</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-    body { margin: 0; padding: 14px; background: #f1f5f9; color: #0f172a; }
-    .container { max-width: 1080px; margin: 0 auto; }
+    * {
+      box-sizing: border-box;
+      font-family: 'DM Sans', Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 14px;
+      background-color: #EBE8D8;
+      color: #2A231A;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #D5D0BC;
+      box-shadow: 0 12px 30px rgba(42, 35, 26, 0.12);
+      background: #F6F4EA;
+    }
+
     .header {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 20px 22px;
-      border-radius: 10px 10px 0 0;
+      background: #2B241A;
+      color: #EAE4CA;
+      padding: 22px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 14px;
+      border-bottom: 4px solid #8EAE94;
     }
-    .header h1 { margin: 0; font-size: 20px; }
-    .header p { margin: 4px 0 0 0; font-size: 13px; color: #cbd5e1; }
+
+    .header-esq {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #F6F4EA;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .logo-wrap img {
+      max-width: 130px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #EAE4CA;
+    }
+
+    .header p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: #C9C1A7;
+    }
+
     .btn-voltar {
       text-decoration: none;
-      color: #ffffff;
-      border: 1px solid #475569;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: bold;
-    }
-    .panel {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-top: none;
-      padding: 20px;
-      border-radius: 0 0 10px 10px;
-    }
-    .seletor-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      color: #EAE4CA;
+      border: 1px solid #5C5243;
+      padding: 9px 16px;
       border-radius: 8px;
-      padding: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-voltar:hover {
+      background: #8EAE94;
+      border-color: #8EAE94;
+      color: #1A221B;
+    }
+
+    .panel {
+      background: #F6F4EA;
+      padding: 22px;
+    }
+
+    .seletor-box {
+      background: #FFFFFF;
+      border: 1px solid #D5D0BC;
+      border-radius: 12px;
+      padding: 18px;
       margin-bottom: 20px;
     }
+
     .filtros-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
     }
+
     .seletor-box label {
       display: block;
       font-size: 13px;
-      font-weight: bold;
-      color: #0f172a;
+      font-weight: 700;
+      color: #2A231A;
       margin-bottom: 6px;
     }
+
     .seletor-box select {
       width: 100%;
       padding: 11px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border: 1px solid #D5D0BC;
+      border-radius: 10px;
       font-size: 14px;
-      color: #0f172a;
-      background: #ffffff;
+      color: #2A231A;
+      background: #F6F4EA;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
+    .seletor-box select:focus {
+      outline: none;
+      border-color: #8EAE94;
+      box-shadow: 0 0 0 3px rgba(142, 174, 148, 0.25);
+    }
+
     .detalhe-escala {
       margin-top: 16px;
       display: none;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid #E2DDD0;
       padding-top: 16px;
     }
+
     .detalhe-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
+
     .item-escala {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #12239E;
-      border-radius: 6px;
+      background: #F6F4EA;
+      border: 1px solid #D5D0BC;
+      border-left: 4px solid #8EAE94;
+      border-radius: 8px;
       padding: 10px 12px;
     }
+
     .item-label {
       font-size: 11px;
-      font-weight: bold;
-      color: #64748b;
+      font-weight: 700;
+      color: #7A7365;
       text-transform: uppercase;
       margin-bottom: 3px;
     }
-    .item-valor { font-size: 14px; font-weight: bold; color: #0f172a; }
+
+    .item-valor {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2A231A;
+    }
 
     /* Barra de controles: Toggle Mensal / Semanal + Legenda */
     .toolbar {
@@ -102,167 +188,224 @@
       gap: 12px;
       margin-bottom: 16px;
     }
+
     .view-toggle {
       display: inline-flex;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border: 1px solid #D5D0BC;
+      border-radius: 10px;
       overflow: hidden;
-      background: #f8fafc;
+      background: #FFFFFF;
     }
+
     .view-toggle button {
       border: none;
       background: transparent;
-      color: #334155;
-      padding: 8px 16px;
+      color: #5C5549;
+      padding: 9px 16px;
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
     }
+
     .view-toggle button.ativo {
-      background: #12239E;
-      color: #ffffff;
+      background: #2B241A;
+      color: #EAE4CA;
     }
+
     .legenda {
       display: flex;
       gap: 16px;
       flex-wrap: wrap;
       font-size: 12px;
-      color: #334155;
+      color: #5C5549;
     }
-    .legenda span { display: inline-flex; align-items: center; gap: 6px; }
-    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-    .dot-culto { background: #12239E; }
-    .dot-ceia { background: #675bc8; }
-    .dot-feriado { background: #b45309; }
+
+    .legenda span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .dot-culto { background: #8EAE94; }
+    .dot-ceia { background: #2B241A; }
+    .dot-feriado { background: #D4A143; }
 
     /* Visão Mensal (Anual) */
     .calendario-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 16px;
     }
+
     .mes-card {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border: 1px solid #D5D0BC;
+      border-radius: 12px;
       overflow: hidden;
-      background: #ffffff;
+      background: #FFFFFF;
     }
+
     .mes-titulo {
-      background: #0a1f52;
-      color: #ffffff;
+      background: #2B241A;
+      color: #EAE4CA;
       text-align: center;
-      padding: 8px;
+      padding: 9px;
       font-size: 13px;
-      font-weight: bold;
-      letter-spacing: 0.4px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
     }
-    table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
+
+    table.cal {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
     table.cal th {
       font-size: 11px;
-      color: #475569;
-      background: #f8fafc;
-      padding: 5px 0;
-      border-bottom: 1px solid #e2e8f0;
+      color: #7A7365;
+      background: #F6F4EA;
+      padding: 6px 0;
+      border-bottom: 1px solid #E2DDD0;
     }
+
     table.cal td {
       text-align: center;
       padding: 6px 0;
       font-size: 12px;
       position: relative;
       height: 34px;
-      border-radius: 4px;
+      border-radius: 6px;
+      color: #2A231A;
     }
+
     td.dia-culto {
-      background: #dbeafe;
-      color: #12239E;
-      font-weight: bold;
+      background: #DCE8DE;
+      color: #1F3523;
+      font-weight: 700;
       cursor: pointer;
     }
+
     td.dia-ceia {
-      background: #ede9fe;
-      color: #4c1d95;
-      font-weight: bold;
+      background: #E8E2D2;
+      color: #2B241A;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: inset 0 0 0 1px #C9BFA5;
     }
+
     td.dia-feriado {
-      outline: 2px solid #b45309;
+      outline: 2px solid #D4A143;
       outline-offset: -2px;
-      color: #92400e;
-      font-weight: bold;
+      color: #8A6116;
+      font-weight: 700;
     }
+
     td.dia-selecionado {
-      background: #0f172a !important;
-      color: #ffffff !important;
+      background: #2B241A !important;
+      color: #EAE4CA !important;
+      box-shadow: none !important;
     }
 
     /* Visão Semanal */
     #visaoSemanal { display: none; }
+
     .semana-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       margin-bottom: 14px;
-      background: #0a1f52;
-      color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 8px;
+      background: #2B241A;
+      color: #EAE4CA;
+      padding: 12px 16px;
+      border-radius: 10px;
       flex-wrap: wrap;
     }
+
     .semana-nav button {
-      background: #1e3a8a;
-      color: #ffffff;
-      border: 1px solid #3b82f6;
-      padding: 7px 12px;
-      border-radius: 6px;
+      background: #3F3528;
+      color: #EAE4CA;
+      border: 1px solid #5C5243;
+      padding: 7px 14px;
+      border-radius: 8px;
       font-size: 12px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
+
+    .semana-nav button:hover:not(:disabled) {
+      background: #8EAE94;
+      border-color: #8EAE94;
+      color: #1A221B;
+    }
+
     .semana-nav button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
+
     .semana-titulo {
       font-size: 14px;
-      font-weight: bold;
+      font-weight: 700;
       text-align: center;
     }
+
     .semana-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 10px;
     }
+
     @media (max-width: 820px) {
       .semana-grid { grid-template-columns: 1fr; }
     }
+
     .dia-sem-card {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #f8fafc;
+      border: 1px solid #D5D0BC;
+      border-radius: 10px;
+      background: #FFFFFF;
       min-height: 130px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .dia-sem-card.tem-escala { background: #ffffff; border-color: #93c5fd; }
-    .dia-sem-card.selecionado { border: 2px solid #0f172a; }
+
+    .dia-sem-card.tem-escala {
+      border-color: #8EAE94;
+    }
+
+    .dia-sem-card.selecionado {
+      border: 2px solid #2B241A;
+    }
+
     .dia-sem-topo {
-      background: #e2e8f0;
-      color: #334155;
+      background: #EBE8D8;
+      color: #5C5549;
       padding: 7px 8px;
       font-size: 11px;
-      font-weight: bold;
+      font-weight: 700;
       text-align: center;
     }
+
     .dia-sem-card.tem-escala .dia-sem-topo {
-      background: #dbeafe;
-      color: #12239E;
+      background: #DCE8DE;
+      color: #1F3523;
     }
+
     .dia-sem-card.eh-ceia .dia-sem-topo {
-      background: #ede9fe;
-      color: #4c1d95;
+      background: #2B241A;
+      color: #EAE4CA;
     }
+
     .dia-sem-corpo {
       padding: 8px;
       display: flex;
@@ -271,40 +414,46 @@
       flex: 1;
       font-size: 12px;
     }
+
     .badge-feriado {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-      border-radius: 4px;
+      background: #FCF3DF;
+      color: #8A6116;
+      border: 1px solid #E5C37A;
+      border-radius: 6px;
       padding: 4px 6px;
       font-size: 11px;
-      font-weight: bold;
+      font-weight: 700;
     }
+
     .card-culto-sem {
-      background: #eff6ff;
-      border-left: 3px solid #12239E;
-      border-radius: 4px;
-      padding: 6px 8px;
+      background: #F2F7F3;
+      border-left: 3px solid #8EAE94;
+      border-radius: 6px;
+      padding: 7px 8px;
       cursor: pointer;
     }
+
     .card-culto-sem.ceia {
-      background: #f5f3ff;
-      border-left-color: #675bc8;
+      background: #F6F4EA;
+      border-left-color: #2B241A;
     }
+
     .card-culto-sem strong {
       display: block;
-      color: #0f172a;
+      color: #2A231A;
       font-size: 12px;
       margin-bottom: 2px;
     }
+
     .card-culto-sem span {
       display: block;
-      color: #475569;
+      color: #5C5549;
       font-size: 11px;
       line-height: 1.35;
     }
+
     .dia-vazio {
-      color: #94a3b8;
+      color: #A09887;
       font-size: 11px;
       text-align: center;
       margin: auto 0;
@@ -313,26 +462,45 @@
     .tooltip {
       position: fixed;
       z-index: 9999;
-      background: #0f172a;
-      color: #ffffff;
+      background: #2B241A;
+      color: #EAE4CA;
       padding: 10px 12px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 12px;
       line-height: 1.5;
       max-width: 260px;
       pointer-events: none;
       display: none;
-      box-shadow: 4px 4px 12px rgba(15, 23, 42, 0.25);
+      border: 1px solid #5C5243;
+      box-shadow: 0 8px 20px rgba(42, 35, 26, 0.25);
     }
-    .status-msg { font-size: 13px; color: #475569; margin-top: 10px; }
+
+    .status-msg {
+      font-size: 13px;
+      color: #5C5549;
+      margin-top: 10px;
+    }
+
+    .rodape {
+      text-align: center;
+      padding: 0 22px 18px;
+      font-size: 11px;
+      color: #7A7365;
+      background: #F6F4EA;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <div>
-        <h1>Calendário e Escala 2027</h1>
-        <p>Ministério de Louvor — 1º e 2º Semestre</p>
+      <div class="header-esq">
+        <div class="logo-wrap">
+          <img src="https://raw.githubusercontent.com/opusteoshirt-hue/escala-ministerio/main/logo_ibrf2.png" alt="Igreja Batista Riacho Fundo II">
+        </div>
+        <div>
+          <h1>Calendário e Escala 2027</h1>
+          <p>Ministério de Louvor — 1º e 2º Semestre</p>
+        </div>
       </div>
       <a class="btn-voltar" href="index.html">Voltar ao início</a>
     </div>
@@ -356,8 +524,8 @@
         <div id="statusMsg" class="status-msg"></div>
 
         <div id="detalheEscala" class="detalhe-escala">
-          <div id="tituloDetalhe" style="font-size: 16px; font-weight: bold; color: #0f172a;"></div>
-          <div id="subDetalhe" style="font-size: 12px; color: #475569; margin-top: 2px;"></div>
+          <div id="tituloDetalhe" style="font-size: 17px; font-weight: bold; color: #2A231A;"></div>
+          <div id="subDetalhe" style="font-size: 12px; color: #5C5549; margin-top: 2px;"></div>
           <div class="detalhe-grid" id="gridDetalhe"></div>
         </div>
       </div>
@@ -387,6 +555,10 @@
         </div>
         <div class="semana-grid" id="semanaGrid"></div>
       </div>
+    </div>
+
+    <div class="rodape">
+      Igreja Batista Riacho Fundo II
     </div>
   </div>
 
