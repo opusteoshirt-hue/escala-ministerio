@@ -82,7 +82,9 @@
     }
 
     a.opcao {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 14px;
       text-decoration: none;
       padding: 16px 18px;
       border-radius: 12px;
@@ -92,21 +94,43 @@
       transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    a.opcao.primaria {
-      background: #8EAE94;
-      border-color: #7A9B80;
-      color: #1F2920;
-    }
-
     a.opcao:hover {
-      border-color: #D4A143;
+      background: #F0F5F1;
+      border-color: #8EAE94;
       transform: translateY(-1px);
       box-shadow: 0 6px 14px rgba(42, 35, 26, 0.08);
     }
 
-    a.opcao.primaria:hover {
-      background: #81A388;
-      border-color: #2B241A;
+    .opcao-icone {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #EBE8D8;
+      color: #2B241A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    a.opcao:hover .opcao-icone {
+      background: #8EAE94;
+      color: #1A221B;
+    }
+
+    .opcao-icone svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .opcao-texto {
+      display: block;
     }
 
     .opcao-titulo {
@@ -117,19 +141,11 @@
       color: #2A231A;
     }
 
-    a.opcao.primaria .opcao-titulo {
-      color: #1A221B;
-    }
-
     .opcao-desc {
       display: block;
       font-size: 12px;
       line-height: 1.45;
       color: #5C5549;
-    }
-
-    a.opcao.primaria .opcao-desc {
-      color: #243025;
     }
 
     .rodape {
@@ -151,21 +167,63 @@
     </div>
 
     <div class="menu">
-      <a class="opcao primaria" href="troca.html">
-        <span class="opcao-titulo">Solicitar como membro do louvor</span>
-        <span class="opcao-desc">Troca de escala ou aviso de ausência para aprovação da liderança.</span>
+      <a class="opcao" href="troca.html">
+        <span class="opcao-icone" aria-hidden="true">
+          <!-- Silhueta -->
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"></path>
+          </svg>
+        </span>
+        <span class="opcao-texto">
+          <span class="opcao-titulo">Solicitar como membro do louvor</span>
+          <span class="opcao-desc">Troca de escala ou aviso de ausência para aprovação da liderança.</span>
+        </span>
       </a>
+
       <a class="opcao" href="apoio.html">
-        <span class="opcao-titulo">Solicitar como liderança de ministério</span>
-        <span class="opcao-desc">Pedido de apoio musical para cultos e eventos (mín. 10 dias de antecedência).</span>
+        <span class="opcao-icone" aria-hidden="true">
+          <!-- Mãos dadas / Apoio -->
+          <svg viewBox="0 0 24 24">
+            <path d="M11 17l-1.5 1.5a2.1 2.1 0 0 1-3-3l3-3a2.1 2.1 0 0 1 3 0l1 1"></path>
+            <path d="M13 7l1.5-1.5a2.1 2.1 0 0 1 3 3l-3 3a2.1 2.1 0 0 1-3 0l-1-1"></path>
+            <path d="M3 12l3-3"></path>
+            <path d="M18 15l3-3"></path>
+          </svg>
+        </span>
+        <span class="opcao-texto">
+          <span class="opcao-titulo">Solicitar como liderança de ministério</span>
+          <span class="opcao-desc">Pedido de apoio musical para cultos e eventos (mín. 10 dias de antecedência).</span>
+        </span>
       </a>
+
       <a class="opcao" href="calendario.html">
-        <span class="opcao-titulo">Ver Calendário e Escala 2027</span>
-        <span class="opcao-desc">Consulte todas as datas do 1º e 2º semestre e os integrantes escalados.</span>
+        <span class="opcao-icone" aria-hidden="true">
+          <!-- Calendário -->
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+            <path d="M16 3v4M8 3v4M3 10h18"></path>
+          </svg>
+        </span>
+        <span class="opcao-texto">
+          <span class="opcao-titulo">Ver Calendário e Escala 2027</span>
+          <span class="opcao-desc">Consulte todas as datas do 1º e 2º semestre e os integrantes escalados.</span>
+        </span>
       </a>
+
       <a class="opcao" href="sugestoes.html">
-        <span class="opcao-titulo">Sugestão de Músicas</span>
-        <span class="opcao-desc">Envie um link do YouTube para entrar na playlist do ministério.</span>
+        <span class="opcao-icone" aria-hidden="true">
+          <!-- Música -->
+          <svg viewBox="0 0 24 24">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </span>
+        <span class="opcao-texto">
+          <span class="opcao-titulo">Sugestão de Músicas</span>
+          <span class="opcao-desc">Envie um link do YouTube para entrar na playlist do ministério.</span>
+        </span>
       </a>
     </div>
 
