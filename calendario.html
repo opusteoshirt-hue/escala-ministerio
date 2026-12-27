@@ -238,6 +238,10 @@
       background: #DCE8DE;
       border: 1px solid #8EAE94;
     }
+    .dot-quarta {
+      background: #DDE7ED;
+      border: 1px solid #7B9CB0;
+    }
     .dot-ceia {
       background: #E8E2D2;
       border: 1px solid #C9BFA5;
@@ -300,6 +304,14 @@
       color: #1F3523;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    td.dia-quarta {
+      background: #DDE7ED;
+      color: #1F3A4D;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px #7B9CB0;
     }
 
     td.dia-ceia {
@@ -392,6 +404,10 @@
       border-color: #8EAE94;
     }
 
+    .dia-sem-card.eh-quarta {
+      border-color: #7B9CB0;
+    }
+
     .dia-sem-card.selecionado {
       border: 2px solid #2B241A;
     }
@@ -408,6 +424,11 @@
     .dia-sem-card.tem-escala .dia-sem-topo {
       background: #DCE8DE;
       color: #1F3523;
+    }
+
+    .dia-sem-card.eh-quarta .dia-sem-topo {
+      background: #DDE7ED;
+      color: #1F3A4D;
     }
 
     .dia-sem-card.eh-ceia .dia-sem-topo {
@@ -440,6 +461,11 @@
       border-radius: 6px;
       padding: 7px 8px;
       cursor: pointer;
+    }
+
+    .card-culto-sem.quarta {
+      background: #EEF4F7;
+      border-left-color: #7B9CB0;
     }
 
     .card-culto-sem.ceia {
@@ -547,6 +573,7 @@
 
         <div class="legenda">
           <span><i class="dot dot-culto"></i> Culto de Domingo</span>
+          <span><i class="dot dot-quarta"></i> Culto de Quarta</span>
           <span><i class="dot dot-ceia"></i> Culto de Ceia</span>
           <span><i class="dot dot-feriado"></i> Feriado / Data Especial</span>
         </div>
@@ -755,8 +782,12 @@
               const evt = mapaEventos[iso];
               const classes = [];
               if (esc) {
-                const isCeia = (esc.funcao || "").toUpperCase().includes("CEIA");
-                classes.push(isCeia ? "dia-ceia" : "dia-culto");
+                const funcaoUpper = (esc.funcao || "").toUpperCase();
+                const isCeia = funcaoUpper.includes("CEIA");
+                const isQuarta = funcaoUpper.includes("QUARTA") || dSem === 3;
+                if (isCeia) classes.push("dia-ceia");
+                else if (isQuarta) classes.push("dia-quarta");
+                else classes.push("dia-culto");
               }
               if (evt) classes.push("dia-feriado");
               if (iso === diaAtivoIso) classes.push("dia-selecionado");
@@ -826,11 +857,14 @@
         const iso = paraIso(dt);
         const esc = mapaEscalas[iso];
         const evt = mapaEventos[iso];
-        const isCeia = esc && (esc.funcao || "").toUpperCase().includes("CEIA");
+        const funcaoUpper = esc ? (esc.funcao || "").toUpperCase() : "";
+        const isCeia = esc && funcaoUpper.includes("CEIA");
+        const isQuarta = esc && !isCeia && (funcaoUpper.includes("QUARTA") || i === 3);
 
         const card = document.createElement("div");
         card.className = "dia-sem-card"
           + (esc ? " tem-escala" : "")
+          + (isQuarta ? " eh-quarta" : "")
           + (isCeia ? " eh-ceia" : "")
           + (iso === diaAtivoIso ? " selecionado" : "");
 
@@ -839,8 +873,9 @@
           corpo += `<div class="badge-feriado">${evt}</div>`;
         }
         if (esc) {
+          const classeCulto = isCeia ? "ceia" : (isQuarta ? "quarta" : "");
           corpo += `
-            <div class="card-culto-sem ${isCeia ? "ceia" : ""}" data-iso="${iso}">
+            <div class="card-culto-sem ${classeCulto}" data-iso="${iso}">
               <strong>${esc.funcao || "Culto"}</strong>
               ${esc.horario ? `<span>Horário: ${esc.horario}</span>` : ""}
               ${esc.ministro ? `<span>Ministro: ${esc.ministro}</span>` : ""}
