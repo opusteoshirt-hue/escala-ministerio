@@ -294,7 +294,7 @@
 
         <div class="field">
           <label for="escalaOutro">Qual data dessa pessoa você assume? (opcional)</label>
-          <div class="hint">Mostra apenas cultos futuros em que a pessoa selecionada está escalada.</div>
+          <div class="hint">Mostra apenas cultos futuros em que a pessoa selecionada está escalada na mesma função.</div>
           <select id="escalaOutro">
             <option value="">Nenhuma (apenas substituição simples)</option>
           </select>
@@ -329,9 +329,26 @@
     let contatos = [];
     let escalasPorPessoa = {};
 
-    function popularDatasPessoa(nome, selectId, placeholder, opcional) {
+    function obterFuncaoEscalaSelecionada() {
+      const val = document.getElementById("escala").value;
+      if (!val) return "";
+      try {
+        const obj = JSON.parse(val);
+        return String(obj.funcao || "").trim().toUpperCase();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function popularDatasPessoa(nome, selectId, placeholder, opcional, funcaoFiltro = "") {
       const sel = document.getElementById(selectId);
-      const lista = escalasPorPessoa[nome] || [];
+      let lista = escalasPorPessoa[nome] || [];
+
+      if (funcaoFiltro) {
+        const fAlvo = funcaoFiltro.trim().toUpperCase();
+        lista = lista.filter(esc => String(esc.funcao || "").trim().toUpperCase() === fAlvo);
+      }
+
       sel.innerHTML = `<option value="">${placeholder}</option>`;
 
       if (lista.length === 0 && !opcional) {
@@ -341,7 +358,11 @@
 
       lista.forEach(esc => {
         const opt = document.createElement("option");
-        opt.value = JSON.stringify({ dataStr: esc.dataStr, evento: esc.evento });
+        opt.value = JSON.stringify({
+          dataStr: esc.dataStr,
+          evento: esc.evento,
+          funcao: esc.funcao || ""
+        });
         opt.textContent = esc.label;
         sel.appendChild(opt);
       });
@@ -353,8 +374,11 @@
       selSub.innerHTML = '<option value="">Selecione...</option>';
       if (!eu) return;
 
+      const funcaoSelecionada = obterFuncaoEscalaSelecionada();
       const meuContato = contatos.find(c => c.nome === eu);
-      const minhasFuncoes = meuContato ? meuContato.funcoes : [];
+      const minhasFuncoes = funcaoSelecionada
+        ? [funcaoSelecionada]
+        : (meuContato ? meuContato.funcoes : []);
 
       const compativeis = contatos.filter(c => {
         if (c.nome === eu) return false;
@@ -370,7 +394,8 @@
       compativeis.forEach(c => {
         const opt = document.createElement("option");
         opt.value = c.nome;
-        opt.textContent = `${c.nome} (${c.funcoes.join(" / ")})`;
+        const funcoesExibir = funcaoSelecionada ? [funcaoSelecionada] : c.funcoes;
+        opt.textContent = `${c.nome} (${funcoesExibir.join(" / ")})`;
         selSub.appendChild(opt);
       });
     }
@@ -386,7 +411,13 @@
         selSub.required = true;
         labelEscala.textContent = "Sua data escalada para troca *";
         popularSubstitutosMesmaFuncao();
-        popularDatasPessoa(selSub.value, "escalaOutro", "Nenhuma (apenas substituição simples)", true);
+        popularDatasPessoa(
+          selSub.value,
+          "escalaOutro",
+          "Nenhuma (apenas substituição simples)",
+          true,
+          obterFuncaoEscalaSelecionada()
+        );
       } else {
         grupoTroca.style.display = "none";
         selSub.required = false;
@@ -402,8 +433,33 @@
       document.getElementById("escalaOutro").innerHTML = '<option value="">Nenhuma (apenas substituição simples)</option>';
     });
 
+    document.getElementById("escala").addEventListener("change", function () {
+      if (document.getElementById("tipo").value === "TROCA") {
+        const subAtual = document.getElementById("substituto").value;
+        popularSubstitutosMesmaFuncao();
+        if (subAtual) {
+          const selSub = document.getElementById("substituto");
+          const aindaExiste = Array.from(selSub.options).some(opt => opt.value === subAtual);
+          if (aindaExiste) selSub.value = subAtual;
+        }
+        popularDatasPessoa(
+          document.getElementById("substituto").value,
+          "escalaOutro",
+          "Nenhuma (apenas substituição simples)",
+          true,
+          obterFuncaoEscalaSelecionada()
+        );
+      }
+    });
+
     document.getElementById("substituto").addEventListener("change", function () {
-      popularDatasPessoa(this.value, "escalaOutro", "Nenhuma (apenas substituição simples)", true);
+      popularDatasPessoa(
+        this.value,
+        "escalaOutro",
+        "Nenhuma (apenas substituição simples)",
+        true,
+        obterFuncaoEscalaSelecionada()
+      );
     });
 
     document.getElementById("tipo").addEventListener("change", atualizarVisibilidadeTipo);
