@@ -179,7 +179,6 @@
       color: #2A231A;
     }
 
-    /* Barra de controles: Toggle Mensal / Semanal + Legenda */
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -251,7 +250,6 @@
       border: 2px solid #D4A143;
     }
 
-    /* Visão Mensal (Anual) */
     .calendario-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -335,7 +333,6 @@
       box-shadow: none !important;
     }
 
-    /* Visão Semanal */
     #visaoSemanal { display: none; }
 
     .semana-nav {
@@ -609,6 +606,14 @@
     ];
     const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
+    // Chaves fixas de metadados / ignoradas ao ler funções extras dinamicamente
+    const CHAVES_IGNORADAS = new Set([
+      "iso", "dataBR", "semestre", "equipe", "funcao", "tema", "horario",
+      "qtdMusicas", "solicitante", "telefone", "funcoesExtras",
+      "ministro", "vocais", "guitarras", "baixo", "teclado", "bateria",
+      "mesaSom", "briefing", "letra", "staff"
+    ]);
+
     let todasEscalas = [];
     let mapaEscalas = {};
     let mapaEventos = {};
@@ -635,19 +640,44 @@
       const nomes = [];
       const adicionar = val => {
         if (!val) return;
+        if (Array.isArray(val)) {
+          val.forEach(adicionar);
+          return;
+        }
         String(val).split(",").forEach(p => {
           const limpo = p.trim().toUpperCase();
           if (limpo) nomes.push(limpo);
         });
       };
+
       adicionar(esc.ministro);
-      (esc.vocais || []).forEach(adicionar);
-      (esc.guitarras || []).forEach(adicionar);
+      adicionar(esc.vocais);
+      adicionar(esc.guitarras);
       adicionar(esc.baixo);
       adicionar(esc.teclado);
       adicionar(esc.bateria);
       adicionar(esc.mesaSom);
       adicionar(esc.briefing);
+      adicionar(esc.letra);
+      adicionar(esc.staff);
+
+      // Qualquer função extra enviada dinamicamente pela API
+      if (esc.funcoesExtras && typeof esc.funcoesExtras === "object") {
+        Object.keys(esc.funcoesExtras).forEach(k => {
+          const ku = k.toUpperCase();
+          if (ku === "SOLICITANTE" || ku === "TELEFONE") return;
+          adicionar(esc.funcoesExtras[k]);
+        });
+      }
+
+      // Qualquer outra propriedade nova que não esteja em CHAVES_IGNORADAS
+      Object.keys(esc).forEach(k => {
+        if (CHAVES_IGNORADAS.has(k)) return;
+        const ku = k.toUpperCase();
+        if (ku === "SOLICITANTE" || ku === "TELEFONE") return;
+        adicionar(esc[k]);
+      });
+
       return Array.from(new Set(nomes));
     }
 
@@ -738,8 +768,29 @@
         ["Bateria", esc.bateria],
         ["Mesa de Som", esc.mesaSom],
         ["Briefing", esc.briefing],
-        ["Qtd. Músicas", esc.qtdMusicas]
+        ["Letra (Holyrics)", esc.letra],
+        ["Staff (Storie, Fotografia)", esc.staff]
       ];
+
+      // Adiciona automaticamente quaisquer novas colunas vindas em funcoesExtras
+      if (esc.funcoesExtras && typeof esc.funcoesExtras === "object") {
+        Object.keys(esc.funcoesExtras).forEach(lbl => {
+          const ku = lbl.toUpperCase();
+          if (ku === "SOLICITANTE" || ku === "TELEFONE") return;
+          campos.push([lbl, Array.isArray(esc.funcoesExtras[lbl]) ? esc.funcoesExtras[lbl].join(", ") : esc.funcoesExtras[lbl]]);
+        });
+      }
+
+      // Adiciona automaticamente quaisquer propriedades novas diretas no objeto esc
+      Object.keys(esc).forEach(k => {
+        if (CHAVES_IGNORADAS.has(k)) return;
+        const ku = k.toUpperCase();
+        if (ku === "SOLICITANTE" || ku === "TELEFONE") return;
+        const val = Array.isArray(esc[k]) ? esc[k].join(", ") : esc[k];
+        campos.push([k, val]);
+      });
+
+      campos.push(["Qtd. Músicas", esc.qtdMusicas]);
 
       document.getElementById("gridDetalhe").innerHTML = campos.map(([lbl, val]) => `
         <div class="item-escala">
