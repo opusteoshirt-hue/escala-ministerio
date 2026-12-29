@@ -731,35 +731,31 @@
       const partesSub = [esc.equipe, esc.horario ? `Horário: ${esc.horario}` : "", esc.tema ? `Tema: ${esc.tema}` : ""].filter(Boolean);
       document.getElementById("subDetalhe").textContent = partesSub.join(" • ");
 
-      // Agrupa apenas as colunas VOCAL em um único card
+      // Agrupa automaticamente QUALQUER coluna de mesma função (ex.: VOCAL 1..6, GUITARRA 1..2, etc.)
       const colunas = Array.isArray(esc.colunas) ? esc.colunas : [];
-      const campos = [];
-      const nomesVocais = [];
-      let vocalAdicionado = false;
+      const grupos = new Map();
 
       colunas.forEach(col => {
-        const lbl = String(col.label || "").trim();
+        const lblRaw = String(col.label || "").trim();
         const val = String(col.valor || "").trim();
+        if (!lblRaw) return;
 
-        if (lbl.toUpperCase().startsWith("VOCAL")) {
-          if (val) nomesVocais.push(val);
-          if (!vocalAdicionado) {
-            campos.push(["VOCAL", "__VOCAL_PLACEHOLDER__"]);
-            vocalAdicionado = true;
-          }
-        } else {
-          campos.push([lbl, val || "A definir"]);
+        // Remove sufixo numérico no final (ex.: "GUITARRA 1" -> "GUITARRA", "TECLADO 2" -> "TECLADO")
+        const chaveGrupo = lblRaw.replace(/\s+\d+$/, "").trim().toUpperCase();
+
+        if (!grupos.has(chaveGrupo)) {
+          grupos.set(chaveGrupo, []);
+        }
+        if (val) {
+          grupos.get(chaveGrupo).push(val);
         }
       });
 
-      const valorVocais = nomesVocais.length > 0
-        ? nomesVocais.join(", ")
-        : "A ser definido";
-
-      const camposFinais = campos.map(([lbl, val]) => [
-        lbl,
-        val === "__VOCAL_PLACEHOLDER__" ? valorVocais : val
-      ]);
+      const camposFinais = [];
+      grupos.forEach((valores, chave) => {
+        const texto = valores.length > 0 ? valores.join(", ") : "A ser definido";
+        camposFinais.push([chave, texto]);
+      });
 
       document.getElementById("gridDetalhe").innerHTML = camposFinais.map(([lbl, val]) => `
         <div class="item-escala">
