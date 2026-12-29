@@ -731,14 +731,40 @@
       const partesSub = [esc.equipe, esc.horario ? `Horário: ${esc.horario}` : "", esc.tema ? `Tema: ${esc.tema}` : ""].filter(Boolean);
       document.getElementById("subDetalhe").textContent = partesSub.join(" • ");
 
-      // Renderiza APENAS as colunas que existem na aba do semestre agora
-      const campos = (Array.isArray(esc.colunas) ? esc.colunas : [])
-        .map(col => [col.label, col.valor]);
+      // Agrupa apenas as colunas VOCAL em um único card
+      const colunas = Array.isArray(esc.colunas) ? esc.colunas : [];
+      const campos = [];
+      const nomesVocais = [];
+      let vocalAdicionado = false;
 
-      document.getElementById("gridDetalhe").innerHTML = campos.map(([lbl, val]) => `
+      colunas.forEach(col => {
+        const lbl = String(col.label || "").trim();
+        const val = String(col.valor || "").trim();
+
+        if (lbl.toUpperCase().startsWith("VOCAL")) {
+          if (val) nomesVocais.push(val);
+          if (!vocalAdicionado) {
+            campos.push(["VOCAL", "__VOCAL_PLACEHOLDER__"]);
+            vocalAdicionado = true;
+          }
+        } else {
+          campos.push([lbl, val || "A definir"]);
+        }
+      });
+
+      const valorVocais = nomesVocais.length > 0
+        ? nomesVocais.join(", ")
+        : "A ser definido";
+
+      const camposFinais = campos.map(([lbl, val]) => [
+        lbl,
+        val === "__VOCAL_PLACEHOLDER__" ? valorVocais : val
+      ]);
+
+      document.getElementById("gridDetalhe").innerHTML = camposFinais.map(([lbl, val]) => `
         <div class="item-escala">
           <div class="item-label">${lbl}</div>
-          <div class="item-valor">${val || "A definir"}</div>
+          <div class="item-valor">${val}</div>
         </div>
       `).join("");
 
