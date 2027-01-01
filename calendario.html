@@ -263,14 +263,42 @@
       background: #FFFFFF;
     }
 
+    .mes-card.mes-tematico {
+      border: 1.5px solid #8EAE94;
+    }
+
     .mes-titulo {
       background: #2B241A;
       color: #EAE4CA;
       text-align: center;
-      padding: 9px;
+      padding: 9px 8px;
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.5px;
+    }
+
+    .mes-card.mes-juventude .mes-titulo {
+      background: #254032;
+      border-bottom: 2px solid #8EAE94;
+    }
+
+    .mes-card.mes-criancas .mes-titulo {
+      background: #2B3B47;
+      border-bottom: 2px solid #7B9CB0;
+    }
+
+    .mes-subtitulo {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-top: 2px;
+      color: #D9E6DC;
+    }
+
+    .mes-card.mes-criancas .mes-subtitulo {
+      color: #D3E4EE;
     }
 
     table.cal {
@@ -572,7 +600,7 @@
           <span><i class="dot dot-culto"></i> Culto de Domingo</span>
           <span><i class="dot dot-quarta"></i> Culto de Quarta</span>
           <span><i class="dot dot-ceia"></i> Culto de Ceia</span>
-          <span><i class="dot dot-feriado"></i> Feriado / Data Especial</span>
+          <span><i class="dot dot-feriado"></i> Data Especial / Comemorativa</span>
         </div>
       </div>
 
@@ -604,6 +632,36 @@
       "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO",
       "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"
     ];
+
+    const TEMAS_MES = {
+      7: { titulo: "Mês da Juventude", classe: "mes-juventude" }, // Agosto (índice 7)
+      9: { titulo: "Mês das Crianças", classe: "mes-criancas" }   // Outubro (índice 9)
+    };
+
+    // Datas comemorativas cristãs, batistas e nacionais para 2027
+    const EVENTOS_CRISTAOS_2027 = {
+      "2027-01-01": "Confraternização Universal",
+      "2027-03-26": "Sexta-feira da Paixão",
+      "2027-03-28": "Domingo de Páscoa (Ressurreição)",
+      "2027-04-21": "Tiradentes",
+      "2027-05-01": "Dia do Trabalhador",
+      "2027-05-09": "Dia das Mães",
+      "2027-05-16": "Domingo de Pentecostes",
+      "2027-06-13": "Dia do Pastor",
+      "2027-08-08": "Dia dos Pais",
+      "2027-09-07": "Independência do Brasil",
+      "2027-09-10": "Dia do Batista",
+      "2027-10-12": "Dia das Crianças",
+      "2027-10-16": "Início da Festa dos Tabernáculos (Sucot)",
+      "2027-10-22": "Último dia dos Tabernáculos",
+      "2027-10-31": "Dia da Reforma Protestante",
+      "2027-11-15": "Proclamação da República",
+      "2027-11-20": "Dia da Consciência Negra",
+      "2027-11-22": "Dia do Músico",
+      "2027-12-12": "Dia da Bíblia",
+      "2027-12-25": "Natal"
+    };
+
     const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
     let todasEscalas = [];
@@ -619,6 +677,30 @@
 
     function paraBR(d) {
       return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+    }
+
+    function mesclarEventos(eventosApi) {
+      const resultado = {};
+
+      // Mantém eventos da API, filtrando feriados católicos específicos (ex.: N. Sra. Aparecida)
+      Object.entries(eventosApi || {}).forEach(([iso, texto]) => {
+        const txtUpper = String(texto || "").toUpperCase();
+        if (txtUpper.includes("NOSSA SENHORA") || txtUpper.includes("APARECIDA") || txtUpper.includes("PADROEIRA")) {
+          return;
+        }
+        resultado[iso] = texto;
+      });
+
+      // Adiciona/sobrescreve com as datas comemorativas personalizadas de 2027
+      Object.entries(EVENTOS_CRISTAOS_2027).forEach(([iso, texto]) => {
+        if (resultado[iso] && !resultado[iso].toUpperCase().includes(texto.toUpperCase())) {
+          resultado[iso] = `${resultado[iso]} • ${texto}`;
+        } else {
+          resultado[iso] = texto;
+        }
+      });
+
+      return resultado;
     }
 
     function irParaSemanaDaData(iso) {
@@ -731,7 +813,6 @@
       const partesSub = [esc.equipe, esc.horario ? `Horário: ${esc.horario}` : "", esc.tema ? `Tema: ${esc.tema}` : ""].filter(Boolean);
       document.getElementById("subDetalhe").textContent = partesSub.join(" • ");
 
-      // Agrupa automaticamente QUALQUER coluna de mesma função (ex.: VOCAL 1..6, GUITARRA 1..2, etc.)
       const colunas = Array.isArray(esc.colunas) ? esc.colunas : [];
       const grupos = new Map();
 
@@ -740,7 +821,6 @@
         const val = String(col.valor || "").trim();
         if (!lblRaw) return;
 
-        // Remove sufixo numérico no final (ex.: "GUITARRA 1" -> "GUITARRA", "TECLADO 2" -> "TECLADO")
         const chaveGrupo = lblRaw.replace(/\s+\d+$/, "").trim().toUpperCase();
 
         if (!grupos.has(chaveGrupo)) {
@@ -777,9 +857,11 @@
 
       for (let m = 0; m < 12; m++) {
         const card = document.createElement("div");
-        card.className = "mes-card";
+        const temaMes = TEMAS_MES[m];
+        card.className = "mes-card" + (temaMes ? ` mes-tematico ${temaMes.classe}` : "");
 
-        let html = `<div class="mes-titulo">${MESES[m]} 2027</div>`;
+        const subHtml = temaMes ? `<span class="mes-subtitulo">${temaMes.titulo}</span>` : "";
+        let html = `<div class="mes-titulo">${MESES[m]} 2027${subHtml}</div>`;
         html += `<table class="cal"><thead><tr><th>D</th><th>S</th><th>T</th><th>Q</th><th>Q</th><th>S</th><th>S</th></tr></thead><tbody>`;
 
         const primeiroDia = new Date(2027, m, 1).getDay();
@@ -864,8 +946,10 @@
 
       const fim = new Date(inicioSemanaAtual);
       fim.setDate(fim.getDate() + 6);
+      const temaMesInicio = TEMAS_MES[inicioSemanaAtual.getMonth()];
+      const sufixoTema = temaMesInicio ? ` (${temaMesInicio.titulo})` : "";
       document.getElementById("semanaTitulo").textContent =
-        `Semana de ${paraBR(inicioSemanaAtual)} a ${paraBR(fim)}`;
+        `Semana de ${paraBR(inicioSemanaAtual)} a ${paraBR(fim)}${sufixoTema}`;
 
       for (let i = 0; i < 7; i++) {
         const dt = new Date(inicioSemanaAtual);
@@ -960,12 +1044,14 @@
           return;
         }
 
-        mapaEventos = dados.eventos || {};
+        mapaEventos = mesclarEventos(dados.eventos);
         todasEscalas = dados.escalas || [];
         popularFiltroPessoas();
         aplicarFiltroPessoa();
       })
       .catch(() => {
+        mapaEventos = mesclarEventos({});
+        montarCalendario();
         document.getElementById("selectDia").innerHTML = '<option value="">Erro de conexão ao carregar escalas.</option>';
       });
   </script>
