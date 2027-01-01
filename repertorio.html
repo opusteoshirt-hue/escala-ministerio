@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escolha de Músicas (Ministros) - Ministério de Música</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'DM Sans', Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 12px;
+      background-color: #EBE8D8;
+      color: #2A231A;
+      min-height: 100vh;
+    }
+
+    .card {
+      max-width: 680px;
+      margin: 20px auto;
+      background: #F6F4EA;
+      border: 1px solid #D5D0BC;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(42, 35, 26, 0.12);
+    }
+
+    .header {
+      background: #2B241A;
+      color: #EAE4CA;
+      padding: 24px 22px 22px;
+      border-bottom: 4px solid #8EAE94;
+    }
+
+    .header-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .topo-voltar {
+      display: inline-block;
+      font-size: 12px;
+      color: #C9C1A7;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .topo-voltar:hover { color: #EAE4CA; }
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #F6F4EA;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .logo-wrap img {
+      max-width: 120px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #EAE4CA;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: #C9C1A7;
+    }
+
+    form {
+      padding: 22px;
+      background: #F6F4EA;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #2A231A;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #D5D0BC;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #2A231A;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #8EAE94;
+      box-shadow: 0 0 0 3px rgba(142, 174, 148, 0.25);
+    }
+
+    .bloco-secao {
+      background: #FFFFFF;
+      border: 1px solid #D5D0BC;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .bloco-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #EAE5D6;
+    }
+
+    .bloco-topo strong {
+      font-size: 14px;
+      color: #2B241A;
+    }
+
+    .musica-item {
+      background: #F6F4EA;
+      border: 1px solid #D5D0BC;
+      border-left: 4px solid #8EAE94;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .musica-item-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #7A7365;
+      text-transform: uppercase;
+    }
+
+    .btn-remover {
+      background: transparent;
+      border: none;
+      color: #8E2C2C;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      width: auto;
+    }
+
+    .btn-add {
+      background: #FFFFFF;
+      color: #2A231A;
+      border: 1px dashed #8EAE94;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s ease;
+    }
+
+    .btn-add:hover { background: #DCE8DE; }
+
+    .btn-submit, .btn-link {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #8EAE94;
+      color: #1A221B;
+      border: 1px solid #7A9B80;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      margin-top: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-submit:hover:not(:disabled), .btn-link:hover {
+      background: #81A388;
+      border-color: #2B241A;
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:disabled {
+      background: #C9C1A7;
+      border-color: #BDB499;
+      color: #5C5549;
+      cursor: not-allowed;
+    }
+
+    .btn-copiar {
+      background: #2B241A;
+      color: #EAE4CA;
+      border: 1px solid #2B241A;
+      margin-top: 10px;
+    }
+
+    .btn-copiar:hover:not(:disabled) {
+      background: #3F3528;
+      border-color: #D4A143;
+      color: #EAE4CA;
+    }
+
+    .btn-secundario {
+      background: #FFFFFF;
+      color: #2A231A;
+      border: 1px solid #D5D0BC;
+      margin-top: 10px;
+    }
+
+    .btn-secundario:hover:not(:disabled) {
+      background: #EBE8D8;
+      border-color: #D4A143;
+    }
+
+    .msg-erro {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #FDF2F2;
+      color: #8E2C2C;
+      border: 1px solid #EBC4C4;
+    }
+
+    #telaSucesso {
+      display: none;
+      padding: 24px 22px;
+      background: #F6F4EA;
+    }
+
+    .icone-sucesso {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px auto;
+      border-radius: 50%;
+      background: #DCE8DE;
+      color: #2D5A36;
+      border: 1px solid #8EAE94;
+      font-size: 28px;
+      line-height: 54px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    #telaSucesso h2 {
+      margin: 0 0 6px 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      text-align: center;
+      color: #2A231A;
+    }
+
+    .sub-ok {
+      text-align: center;
+      font-size: 13px;
+      color: #5C5549;
+      margin-bottom: 14px;
+    }
+
+    #textoWhatsapp {
+      min-height: 260px;
+      font-family: 'DM Sans', Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #FFFFFF;
+    }
+
+    .rodape {
+      text-align: center;
+      padding: 0 22px 18px;
+      font-size: 11px;
+      color: #7A7365;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header" id="cabecalho">
+      <div class="header-topo">
+        <a href="index.html" class="topo-voltar">&larr; Voltar ao início</a>
+        <div class="logo-wrap">
+          <img src="https://raw.githubusercontent.com/opusteoshirt-hue/escala-ministerio/main/logo_ibrf2.png" alt="Igreja Batista Riacho Fundo II">
+        </div>
+      </div>
+      <h1>Escolha de Músicas — Ministros</h1>
+      <p>Monte o repertório do culto, crie a playlist pública no YouTube e gere a mensagem pronta para o WhatsApp.</p>
+    </div>
+
+    <form id="formRepertorio">
+      <div class="grid-2">
+        <div class="field">
+          <label for="ministro">Ministro responsável *</label>
+          <input type="text" id="ministro" placeholder="Ex.: Gaby" required>
+        </div>
+        <div class="field">
+          <label for="dataCulto">Data do culto *</label>
+          <input type="date" id="dataCulto" required>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="tipoCulto">Tipo de culto *</label>
+          <select id="tipoCulto">
+            <option value="Culto de domingo">Culto de domingo</option>
+            <option value="Culto de Ceia">Culto de Ceia</option>
+            <option value="Culto de quarta">Culto de quarta</option>
+            <option value="Programação Especial">Programação Especial</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="preletor">Preletor</label>
+          <input type="text" id="preletor" placeholder="Ex.: Pr. Clayton Santos">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="tema">Tema do culto</label>
+          <input type="text" id="tema" placeholder="Ex.: De volta ao Primeiro Amor">
+        </div>
+        <div class="field">
+          <label for="textoBiblico">Texto bíblico</label>
+          <input type="text" id="textoBiblico" placeholder="Ex.: Apocalipse 2:1-7">
+        </div>
+      </div>
+
+      <!-- Seção Manhã -->
+      <div class="bloco-secao" data-secao="Manhã">
+        <div class="bloco-topo"><strong>Manhã 🔆 (EBD)</strong></div>
+        <div class="lista-musicas" id="listaManha"></div>
+        <button type="button" class="btn-add" onclick="adicionarMusica('Manhã', 'listaManha')">+ Adicionar música (Manhã)</button>
+      </div>
+
+      <!-- Seção Noite -->
+      <div class="bloco-secao" data-secao="Noite">
+        <div class="bloco-topo"><strong>Noite 🌙</strong></div>
+        <div class="lista-musicas" id="listaNoite"></div>
+        <button type="button" class="btn-add" onclick="adicionarMusica('Noite', 'listaNoite')">+ Adicionar música (Noite)</button>
+      </div>
+
+      <!-- Seção Ceia (aparece somente quando Tipo = Culto de Ceia) -->
+      <div class="bloco-secao" id="blocoCeia" data-secao="Ceia" style="display: none;">
+        <div class="bloco-topo"><strong>Ceia 🍞🍷</strong></div>
+        <div class="lista-musicas" id="listaCeia"></div>
+        <button type="button" class="btn-add" onclick="adicionarMusica('Ceia', 'listaCeia')">+ Adicionar música (Ceia)</button>
+      </div>
+
+      <!-- Seção Gratidão -->
+      <div class="bloco-secao" data-secao="Gratidão">
+        <div class="bloco-topo"><strong>Gratidão 🙌🏼</strong></div>
+        <div class="lista-musicas" id="listaGratidao"></div>
+        <button type="button" class="btn-add" onclick="adicionarMusica('Gratidão', 'listaGratidao')">+ Adicionar música (Gratidão)</button>
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnGerar">Criar Playlist e Gerar Mensagem</button>
+      <div id="msgErro" class="msg-erro"></div>
+    </form>
+
+    <div id="telaSucesso">
+      <div class="icone-sucesso">&#10003;</div>
+      <h2>Playlist criada com sucesso!</h2>
+      <div class="sub-ok" id="infoPlaylist"></div>
+
+      <label for="textoWhatsapp">Mensagem pronta para copiar:</label>
+      <textarea id="textoWhatsapp" readonly></textarea>
+
+      <button type="button" class="btn-submit btn-copiar" id="btnCopiar">Copiar mensagem</button>
+      <a id="linkPlaylist" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Abrir playlist no YouTube</a>
+      <button type="button" class="btn-submit btn-secundario" id="btnNovo">Montar outro repertório</button>
+    </div>
+
+    <div class="rodape">Igreja Batista Riacho Fundo II</div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxnVixz05EWUXL_5eaC-7By5L6DXfbSaiQ8rsSuozXFalHEGauU_o7fqELqQm2_WgzBZQ/exec";
+
+    let contador = 0;
+
+    function adicionarMusica(secao, containerId) {
+      contador++;
+      const container = document.getElementById(containerId);
+      const div = document.createElement("div");
+      div.className = "musica-item";
+      div.setAttribute("data-secao", secao);
+      div.innerHTML = `
+        <div class="musica-item-topo">
+          <span>${secao}</span>
+          <button type="button" class="btn-remover" onclick="this.closest('.musica-item').remove()">Remover</button>
+        </div>
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <input type="text" class="m-nome" placeholder="Nome da música *" required>
+          <input type="text" class="m-artista" placeholder="Artista / Banda">
+        </div>
+        <div class="grid-2">
+          <input type="text" class="m-obs" placeholder="Obs. opcional (ex.: Comunhão)">
+          <input type="url" class="m-link" placeholder="Link do YouTube (https://...)">
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    document.getElementById("tipoCulto").addEventListener("change", function () {
+      const ehCeia = this.value === "Culto de Ceia";
+      document.getElementById("blocoCeia").style.display = ehCeia ? "block" : "none";
+      if (ehCeia && document.getElementById("listaCeia").children.length === 0) {
+        adicionarMusica("Ceia", "listaCeia");
+      }
+    });
+
+    // Inicia com 1 campo em Manhã, Noite e Gratidão
+    adicionarMusica("Manhã", "listaManha");
+    adicionarMusica("Noite", "listaNoite");
+    adicionarMusica("Gratidão", "listaGratidao");
+
+    document.getElementById("formRepertorio").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnGerar");
+      const erroBox = document.getElementById("msgErro");
+      erroBox.style.display = "none";
+
+      const dataIso = document.getElementById("dataCulto").value;
+      const [ano, mes, dia] = dataIso.split("-");
+      const dataBR = `${dia}/${mes}/${ano}`;
+
+      const musicas = [];
+      document.querySelectorAll(".musica-item").forEach(el => {
+        const bloco = el.closest(".bloco-secao");
+        if (bloco && bloco.style.display === "none") return;
+        const nome = el.querySelector(".m-nome").value.trim();
+        if (!nome) return;
+        musicas.push({
+          secao: el.getAttribute("data-secao"),
+          nome,
+          artista: el.querySelector(".m-artista").value.trim(),
+          obs: el.querySelector(".m-obs").value.trim(),
+          link: el.querySelector(".m-link").value.trim()
+        });
+      });
+
+      const payload = {
+        acao: "repertorio",
+        ministro: document.getElementById("ministro").value.trim(),
+        tipoCulto: document.getElementById("tipoCulto").value,
+        dataBR,
+        tema: document.getElementById("tema").value.trim(),
+        preletor: document.getElementById("preletor").value.trim(),
+        textoBiblico: document.getElementById("textoBiblico").value.trim(),
+        musicas
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Criando playlist e gerando mensagem...";
+
+      fetch(API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.json())
+        .then(res => {
+          btn.disabled = false;
+          btn.textContent = "Criar Playlist e Gerar Mensagem";
+
+          if (res && res.ok) {
+            document.getElementById("formRepertorio").style.display = "none";
+            document.getElementById("cabecalho").style.display = "none";
+            document.getElementById("infoPlaylist").textContent =
+              res.mensagem || "Playlist criada com sucesso!";
+            document.getElementById("textoWhatsapp").value = res.mensagemFormatada || "";
+            document.getElementById("linkPlaylist").href = res.playlistUrl || "#";
+            document.getElementById("telaSucesso").style.display = "block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            erroBox.textContent = (res && res.mensagem) ? res.mensagem : "Erro ao criar repertório.";
+            erroBox.style.display = "block";
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = "Criar Playlist e Gerar Mensagem";
+          erroBox.textContent = "Erro de conexão: " + err.message;
+          erroBox.style.display = "block";
+        });
+    });
+
+    document.getElementById("btnCopiar").addEventListener("click", function () {
+      const txt = document.getElementById("textoWhatsapp");
+      txt.select();
+      navigator.clipboard.writeText(txt.value).then(() => {
+        const original = this.textContent;
+        this.textContent = "Copiado!";
+        setTimeout(() => { this.textContent = original; }, 2000);
+      });
+    });
+
+    document.getElementById("btnNovo").addEventListener("click", () => {
+      location.reload();
+    });
+  </script>
+</body>
+</html>
