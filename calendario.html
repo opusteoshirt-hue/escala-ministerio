@@ -165,12 +165,22 @@
       padding: 10px 12px;
     }
 
+    .item-escala.manutencao {
+      background: #F5EFFA;
+      border-color: #D8C5EA;
+      border-left: 4px solid #7C3AED;
+    }
+
     .item-label {
       font-size: 11px;
       font-weight: 700;
       color: #7A7365;
       text-transform: uppercase;
       margin-bottom: 3px;
+    }
+
+    .item-escala.manutencao .item-label {
+      color: #5B21B6;
     }
 
     .item-valor {
@@ -248,6 +258,10 @@
     .dot-feriado {
       background: #FCF3DF;
       border: 2px solid #D4A143;
+    }
+    .dot-manutencao {
+      background: #EDE9FE;
+      border: 2px solid #7C3AED;
     }
 
     .calendario-grid {
@@ -348,6 +362,20 @@
       box-shadow: inset 0 0 0 1px #C9BFA5;
     }
 
+    td.dia-manutencao {
+      background: #EDE9FE;
+      color: #4C1D95;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 2px #7C3AED;
+    }
+
+    td.dia-culto.dia-manutencao,
+    td.dia-quarta.dia-manutencao,
+    td.dia-ceia.dia-manutencao {
+      box-shadow: inset 0 0 0 2px #7C3AED;
+    }
+
     td.dia-feriado {
       outline: 2px solid #D4A143;
       outline-offset: -2px;
@@ -433,6 +461,10 @@
       border-color: #7B9CB0;
     }
 
+    .dia-sem-card.eh-manutencao {
+      border-color: #7C3AED;
+    }
+
     .dia-sem-card.selecionado {
       border: 2px solid #2B241A;
     }
@@ -461,6 +493,11 @@
       color: #EAE4CA;
     }
 
+    .dia-sem-card.eh-manutencao .dia-sem-topo {
+      background: #EDE9FE;
+      color: #4C1D95;
+    }
+
     .dia-sem-corpo {
       padding: 8px;
       display: flex;
@@ -478,6 +515,28 @@
       padding: 4px 6px;
       font-size: 11px;
       font-weight: 700;
+    }
+
+    .card-manutencao-sem {
+      background: #F5EFFA;
+      border-left: 3px solid #7C3AED;
+      border-radius: 6px;
+      padding: 7px 8px;
+      cursor: pointer;
+    }
+
+    .card-manutencao-sem strong {
+      display: block;
+      color: #4C1D95;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .card-manutencao-sem span {
+      display: block;
+      color: #5B21B6;
+      font-size: 10.5px;
+      line-height: 1.35;
     }
 
     .card-culto-sem {
@@ -528,7 +587,7 @@
       border-radius: 8px;
       font-size: 12px;
       line-height: 1.5;
-      max-width: 260px;
+      max-width: 280px;
       pointer-events: none;
       display: none;
       border: 1px solid #5C5243;
@@ -600,6 +659,7 @@
           <span><i class="dot dot-culto"></i> Culto de Domingo</span>
           <span><i class="dot dot-quarta"></i> Culto de Quarta</span>
           <span><i class="dot dot-ceia"></i> Culto de Ceia</span>
+          <span><i class="dot dot-manutencao"></i> Demandas de Revisão e Melhoria</span>
           <span><i class="dot dot-feriado"></i> Data Especial / Comemorativa</span>
         </div>
       </div>
@@ -662,6 +722,62 @@
       "2027-12-25": "Natal"
     };
 
+    // Demandas de Revisão e Melhoria 2027 (roxo)
+    const CONTATO_LUTHIER = "Cristian Instrumento: +55 61 8101-3101";
+    const MANUTENCOES_2027 = {
+      "2027-01-11": [
+        { titulo: "Revisão de Cabos", descricao: "Testar continuidade, plugs P10/XLR e organizar cabos do louvor." }
+      ],
+      "2027-02-02": [
+        { titulo: "Construção do Armário do Louvor (Início)", descricao: "Orçamento: R$ 1.800,00 (fechado com gesseiro + mão de obra). Ação: solicitar apoio dos músicos." }
+      ],
+      "2027-02-15": [
+        { titulo: "Manutenção: Violão e Guitarra", descricao: `Troca de cordas, ajuste de trastes e desempeno se necessário. Contato: ${CONTATO_LUTHIER}` }
+      ],
+      "2027-03-08": [
+        { titulo: "Revisão de Cabos", descricao: "Testar continuidade, plugs P10/XLR e identificar cabos com mau contato." }
+      ],
+      "2027-03-15": [
+        { titulo: "Revisão de Regulagem de Mesa", descricao: "Conferir ganhos, equalização, efeitos, cenas salvas e roteamento de áudio." }
+      ],
+      "2027-04-12": [
+        { titulo: "Manutenção: Violão, Guitarra e Baixo", descricao: `Violão/Guitarra (a cada 2 meses) e Baixo (a cada 4 meses): troca de cordas, ajuste de trastes e desempeno se necessário. Contato: ${CONTATO_LUTHIER}` }
+      ],
+      "2027-05-10": [
+        { titulo: "Revisão de Cabos", descricao: "Testar continuidade, plugs P10/XLR e substituir conectores danificados." }
+      ],
+      "2027-06-14": [
+        { titulo: "Manutenção: Violão e Guitarra", descricao: `Troca de cordas, ajuste de trastes e desempeno se necessário. Contato: ${CONTATO_LUTHIER}` }
+      ],
+      "2027-06-21": [
+        { titulo: "Revisão de Regulagem de Mesa", descricao: "Conferir ganhos, equalização, vias de retorno e cenas salvas." }
+      ],
+      "2027-07-12": [
+        { titulo: "Revisão de Cabos", descricao: "Testar continuidade, plugs P10/XLR e organizar cabos do louvor." }
+      ],
+      "2027-08-09": [
+        { titulo: "Manutenção: Violão, Guitarra e Baixo", descricao: `Violão/Guitarra (a cada 2 meses) e Baixo (a cada 4 meses): troca de cordas, ajuste de trastes e desempeno se necessário. Contato: ${CONTATO_LUTHIER}` }
+      ],
+      "2027-09-13": [
+        { titulo: "Revisão de Cabos", descricao: "Testar continuidade, plugs P10/XLR e identificar cabos com mau contato." }
+      ],
+      "2027-09-20": [
+        { titulo: "Revisão de Regulagem de Mesa", descricao: "Conferir ganhos, equalização, efeitos e roteamento de áudio." }
+      ],
+      "2027-10-11": [
+        { titulo: "Manutenção: Violão e Guitarra", descricao: `Troca de cordas, ajuste de trastes e desempeno se necessário. Contato: ${CONTATO_LUTHIER}` }
+      ],
+      "2027-11-08": [
+        { titulo: "Revisão de Cabos", descricao: "Testar continuidade, plugs P10/XLR e substituir conectores danificados." }
+      ],
+      "2027-12-06": [
+        { titulo: "Manutenção: Violão, Guitarra e Baixo", descricao: `Violão/Guitarra (a cada 2 meses) e Baixo (a cada 4 meses): troca de cordas, ajuste de trastes e desempeno se necessário. Contato: ${CONTATO_LUTHIER}` }
+      ],
+      "2027-12-13": [
+        { titulo: "Revisão de Regulagem de Mesa", descricao: "Revisão geral de final de ano: ganhos, equalização, retornos e cenas salvas." }
+      ]
+    };
+
     const DIAS_SEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
     let todasEscalas = [];
@@ -677,6 +793,11 @@
 
     function paraBR(d) {
       return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+    }
+
+    function isoParaBR(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
     }
 
     function mesclarEventos(eventosApi) {
@@ -772,10 +893,10 @@
         selDia.appendChild(opt);
       });
 
-      if (diaAtivoIso && !mapaEscalas[diaAtivoIso]) {
+      if (diaAtivoIso && !mapaEscalas[diaAtivoIso] && !MANUTENCOES_2027[diaAtivoIso]) {
         diaAtivoIso = "";
         document.getElementById("detalheEscala").style.display = "none";
-      } else if (diaAtivoIso) {
+      } else if (diaAtivoIso && mapaEscalas[diaAtivoIso]) {
         selDia.value = diaAtivoIso;
       }
 
@@ -784,7 +905,7 @@
           `${filtradas.length} data(s) encontrada(s) para ${pessoaFiltro}.`;
       } else {
         document.getElementById("statusMsg").textContent =
-          `${filtradas.length} datas carregadas (1º e 2º Semestre). Use o botão abaixo para alternar entre visão anual e semanal.`;
+          `${filtradas.length} datas de culto carregadas (1º e 2º Semestre) + demandas de revisão e melhoria em roxo.`;
       }
 
       montarCalendario();
@@ -800,51 +921,70 @@
       if (celula) celula.classList.add("dia-selecionado");
 
       const sel = document.getElementById("selectDia");
-      if (sel.value !== iso) sel.value = iso;
+      sel.value = mapaEscalas[iso] ? iso : "";
 
       const box = document.getElementById("detalheEscala");
       const esc = mapaEscalas[iso];
-      if (!esc) {
+      const manuts = MANUTENCOES_2027[iso] || [];
+
+      if (!esc && manuts.length === 0) {
         box.style.display = "none";
         return;
       }
 
-      document.getElementById("tituloDetalhe").textContent = `${esc.dataBR} — ${esc.funcao || "Culto"}`;
-      const partesSub = [esc.equipe, esc.horario ? `Horário: ${esc.horario}` : "", esc.tema ? `Tema: ${esc.tema}` : ""].filter(Boolean);
-      document.getElementById("subDetalhe").textContent = partesSub.join(" • ");
+      if (esc) {
+        document.getElementById("tituloDetalhe").textContent = `${esc.dataBR} — ${esc.funcao || "Culto"}`;
+        const partesSub = [esc.equipe, esc.horario ? `Horário: ${esc.horario}` : "", esc.tema ? `Tema: ${esc.tema}` : ""].filter(Boolean);
+        document.getElementById("subDetalhe").textContent = partesSub.join(" • ");
+      } else {
+        document.getElementById("tituloDetalhe").textContent = `${isoParaBR(iso)} — Demanda de Revisão e Melhoria`;
+        document.getElementById("subDetalhe").textContent = "Agenda de manutenção, infraestrutura e equipamentos do Ministério de Música";
+      }
 
-      const colunas = Array.isArray(esc.colunas) ? esc.colunas : [];
-      const grupos = new Map();
+      let htmlCards = "";
 
-      colunas.forEach(col => {
-        const lblRaw = String(col.label || "").trim();
-        const val = String(col.valor || "").trim();
-        if (!lblRaw) return;
+      if (manuts.length > 0) {
+        htmlCards += manuts.map(m => `
+          <div class="item-escala manutencao">
+            <div class="item-label">${m.titulo}</div>
+            <div class="item-valor" style="font-weight: 500; font-size: 13px;">${m.descricao}</div>
+          </div>
+        `).join("");
+      }
 
-        const chaveGrupo = lblRaw.replace(/\s+\d+$/, "").trim().toUpperCase();
+      if (esc) {
+        const colunas = Array.isArray(esc.colunas) ? esc.colunas : [];
+        const grupos = new Map();
 
-        if (!grupos.has(chaveGrupo)) {
-          grupos.set(chaveGrupo, []);
-        }
-        if (val) {
-          grupos.get(chaveGrupo).push(val);
-        }
-      });
+        colunas.forEach(col => {
+          const lblRaw = String(col.label || "").trim();
+          const val = String(col.valor || "").trim();
+          if (!lblRaw) return;
 
-      const camposFinais = [];
-      grupos.forEach((valores, chave) => {
-        const texto = valores.length > 0 ? valores.join(", ") : "A ser definido";
-        camposFinais.push([chave, texto]);
-      });
+          const chaveGrupo = lblRaw.replace(/\s+\d+$/, "").trim().toUpperCase();
 
-      document.getElementById("gridDetalhe").innerHTML = camposFinais.map(([lbl, val]) => `
-        <div class="item-escala">
-          <div class="item-label">${lbl}</div>
-          <div class="item-valor">${val}</div>
-        </div>
-      `).join("");
+          if (!grupos.has(chaveGrupo)) {
+            grupos.set(chaveGrupo, []);
+          }
+          if (val) {
+            grupos.get(chaveGrupo).push(val);
+          }
+        });
 
+        grupos.forEach((valores, chave) => {
+          const texto = valores.length > 0 ? valores.join(", ") : "A ser definido";
+          htmlCards += `
+            <div class="item-escala">
+              <div class="item-label">${chave}</div>
+              <div class="item-valor">${texto}</div>
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById("gridDetalhe").innerHTML = htmlCards;
       box.style.display = "block";
+
       if (document.getElementById("visaoSemanal").style.display === "block") {
         montarSemana();
       }
@@ -878,6 +1018,7 @@
               const iso = `2027-${String(m + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
               const esc = mapaEscalas[iso];
               const evt = mapaEventos[iso];
+              const manuts = MANUTENCOES_2027[iso];
               const classes = [];
               if (esc) {
                 const funcaoUpper = (esc.funcao || "").toUpperCase();
@@ -887,6 +1028,7 @@
                 else if (isQuarta) classes.push("dia-quarta");
                 else classes.push("dia-culto");
               }
+              if (manuts) classes.push("dia-manutencao");
               if (evt) classes.push("dia-feriado");
               if (iso === diaAtivoIso) classes.push("dia-selecionado");
 
@@ -906,10 +1048,16 @@
         const iso = td.getAttribute("data-iso");
         const esc = mapaEscalas[iso];
         const evt = mapaEventos[iso];
-        if (!esc && !evt) return;
+        const manuts = MANUTENCOES_2027[iso];
+        if (!esc && !evt && !manuts) return;
 
         const linhas = [];
         if (evt) linhas.push(`<strong>${evt}</strong>`);
+        if (manuts) {
+          manuts.forEach(m => {
+            linhas.push(`<span style="color:#DDD6FE;"><strong>● ${m.titulo}</strong><br>${m.descricao}</span>`);
+          });
+        }
         if (esc) {
           linhas.push(`<strong>${esc.dataBR} — ${esc.funcao || "Culto"}</strong>`);
           if (esc.horario) linhas.push(`Horário: ${esc.horario}`);
@@ -921,18 +1069,18 @@
         td.addEventListener("mouseenter", e => {
           tooltip.innerHTML = textoTooltip;
           tooltip.style.display = "block";
-          tooltip.style.left = Math.min(e.clientX + 12, window.innerWidth - 270) + "px";
+          tooltip.style.left = Math.min(e.clientX + 12, window.innerWidth - 290) + "px";
           tooltip.style.top = (e.clientY + 12) + "px";
         });
         td.addEventListener("mousemove", e => {
-          tooltip.style.left = Math.min(e.clientX + 12, window.innerWidth - 270) + "px";
+          tooltip.style.left = Math.min(e.clientX + 12, window.innerWidth - 290) + "px";
           tooltip.style.top = (e.clientY + 12) + "px";
         });
         td.addEventListener("mouseleave", () => {
           tooltip.style.display = "none";
         });
         td.addEventListener("click", () => {
-          if (esc) {
+          if (esc || manuts) {
             mostrarDetalhe(iso);
             document.getElementById("selectDia").scrollIntoView({ behavior: "smooth", block: "start" });
           }
@@ -957,6 +1105,7 @@
         const iso = paraIso(dt);
         const esc = mapaEscalas[iso];
         const evt = mapaEventos[iso];
+        const manuts = MANUTENCOES_2027[iso] || [];
         const funcaoUpper = esc ? (esc.funcao || "").toUpperCase() : "";
         const isCeia = esc && funcaoUpper.includes("CEIA");
         const isQuarta = esc && !isCeia && (funcaoUpper.includes("QUARTA") || i === 3);
@@ -966,11 +1115,22 @@
           + (esc ? " tem-escala" : "")
           + (isQuarta ? " eh-quarta" : "")
           + (isCeia ? " eh-ceia" : "")
+          + (manuts.length > 0 ? " eh-manutencao" : "")
           + (iso === diaAtivoIso ? " selecionado" : "");
 
         let corpo = "";
         if (evt) {
           corpo += `<div class="badge-feriado">${evt}</div>`;
+        }
+        if (manuts.length > 0) {
+          manuts.forEach(m => {
+            corpo += `
+              <div class="card-manutencao-sem" data-iso="${iso}">
+                <strong>${m.titulo}</strong>
+                <span>${m.descricao}</span>
+              </div>
+            `;
+          });
         }
         if (esc) {
           const classeCulto = isCeia ? "ceia" : (isQuarta ? "quarta" : "");
@@ -983,7 +1143,7 @@
             </div>
           `;
         }
-        if (!evt && !esc) {
+        if (!evt && !esc && manuts.length === 0) {
           corpo = `<div class="dia-vazio">Sem escala</div>`;
         }
 
@@ -992,13 +1152,12 @@
           <div class="dia-sem-corpo">${corpo}</div>
         `;
 
-        const cardCulto = card.querySelector(".card-culto-sem");
-        if (cardCulto) {
-          cardCulto.addEventListener("click", () => {
+        card.querySelectorAll("[data-iso]").forEach(el => {
+          el.addEventListener("click", () => {
             mostrarDetalhe(iso);
             document.getElementById("selectDia").scrollIntoView({ behavior: "smooth", block: "start" });
           });
-        }
+        });
 
         grid.appendChild(card);
       }
